@@ -131,6 +131,14 @@ input:focus {
 
 .button-ghost:hover { background: #f0fdfa; }
 
+.database-card {
+    text-align: center;
+}
+
+.database-card h1 {
+    margin-top: 4px;
+}
+
 .alert {
     margin-bottom: 18px;
     padding: 12px 14px;
@@ -214,6 +222,83 @@ input:focus {
 .workspace {
     padding: 28px 32px 48px;
 }
+
+.overview-heading {
+    margin: 28px 0 12px;
+    font-size: 1.05rem;
+}
+
+.profile {
+    display: grid;
+    gap: 16px;
+    max-width: 760px;
+}
+
+.profile-back {
+    justify-self: start;
+    color: var(--teal-dark);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.profile-back:hover { text-decoration: underline; }
+
+.profile-card {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+}
+
+.profile-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.profile-kicker {
+    margin: 0 0 4px;
+    color: var(--teal);
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.profile-facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0;
+}
+
+.profile-facts > div {
+    padding: 14px 16px;
+    background: var(--paper);
+    border-radius: 12px;
+}
+
+.profile-fact-wide { grid-column: 1 / -1; }
+
+.profile-facts dt {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.profile-facts dd {
+    margin: 4px 0 0;
+    font-weight: 700;
+}
+
+.profile-facts a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.profile-facts a:hover { color: var(--teal-dark); text-decoration: underline; }
 
 .search-form {
     display: grid;
@@ -1005,6 +1090,8 @@ th {
     .sidebar { display: none; border-right: 0; border-bottom: 1px solid var(--line); }
     .menu-state:checked + .shell .sidebar { display: flex; }
     .workspace { padding: 20px 16px 40px; }
+    .profile-facts { grid-template-columns: 1fr; }
+    .profile-fact-wide { grid-column: auto; }
     .search-form { grid-template-columns: 1fr; }
     .agenda-filter { grid-template-columns: 1fr; }
     .search-button { width: 100%; }

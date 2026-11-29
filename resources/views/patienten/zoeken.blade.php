@@ -27,6 +27,9 @@
         @endif
 
         @if ($patienten->isNotEmpty())
+            @if ($overzicht)
+                <h2 class="overview-heading">Overzicht</h2>
+            @endif
             <div class="result-table">
                 <table>
                     <thead>
