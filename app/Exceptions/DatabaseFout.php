@@ -60,6 +60,15 @@ class DatabaseFout
      */
     private static function pagina(Request $request): array
     {
+        if ($request->is('afspraken/inplannen')) {
+            return [
+                'view' => 'afspraak-inplannen-database-fout',
+                'data' => [
+                    'databaseFout' => true,
+                ],
+            ];
+        }
+
         if ($request->is('mondhygienist/patienten*')) {
             return self::mondhygienist(
                 'patienten',

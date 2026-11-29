@@ -17,6 +17,7 @@ Route::post('/inloggen', [InloggenController::class, 'store'])->name('login.stor
 Route::get('/wachtwoord-vergeten', [InloggenController::class, 'wachtwoordVergeten'])->name('wachtwoord');
 
 Route::middleware('auth')->group(function () {
+    require __DIR__.'/afspraken.php';
     Route::post('/uitloggen', [InloggenController::class, 'destroy'])->name('logout');
     Route::get('/tandarts', [InloggenController::class, 'tandarts'])->name('tandarts.dashboard');
     Route::get('/mondhygienist', [MondhygienistAfsprakenController::class, 'index'])->name('mondhygienist.dashboard');
