@@ -53,3 +53,31 @@ Patiënten kunnen een controle of gebitsreiniging boeken. Assistenten kunnen dez
 **Wanneer** ik een afspraak probeer in te plannen met een ongeldig type, een ongeldige datum, een ontbrekende behandelaar, een ongeldige tijd of een ongeldig patiëntnummer  
 **Dan** zie ik een foutmelding voor elk ongeldig veld  
 **En** wordt er geen afspraak opgeslagen.
+
+## Uitgangspunten voor de agenda
+
+- De praktijkagenda gebruikt de tijdzone Europe/Amsterdam. De praktijk is voor Release 1 open van maandag tot en met vrijdag van 09.00 tot 17.00 uur. De laatste starttijd is 16.30 uur.
+- Zowel controles als gebitsreinigingen duren 30 minuten. Voor bestaande afspraken geldt bij de beschikbaarheidsberekening dezelfde duur, omdat de tabel alleen een starttijd bevat.
+- Beschikbaarheid volgt uit openingstijden en bestaande afspraken. Individuele roosters, feestdagen, pauzes en afwezigheden hebben geen aparte registratie in deze flow.
+- De patiënt ziet ook het effect van eigen bestaande afspraken op de vrije tijden. De assistent bekijkt eerst de tijden van de behandelaar. Bij opslaan controleert de module ook de agenda van de gekozen patiënt.
+
+## Uitgevoerde tests
+
+De gecombineerde PHPUnit-run gebruikte SQLite in het geheugen en een tijdelijke applicatiesleutel voor het testproces. **20 van 20 tests slaagden met 112 assertions.** Daarvan waren 12 tests voor de nieuwe flow en 8 voor de bestaande mondhygiënistenagenda. De eerste run stopte op een ontbrekende applicatiesleutel. Met de tijdelijke sleutel zijn beide testbestanden opnieuw uitgevoerd. De bestaande afhankelijkheden zijn voor deze run op PHP 8.4.0 geïnstalleerd met een tijdelijke omzeiling van Composers PHP-versiecontrole. Voor een gewone installatie is PHP 8.4.1 of hoger nodig.
+
+| Uitgevoerd scenario | Verwacht | Werkelijk |
+| --- | --- | --- |
+| Afspraaktypen en tandartsagenda | Beide typen en vrije tijden zichtbaar. Inactieve tandarts en twee overlappende tijden afwezig. | Geslaagd |
+| Patiënt boekt gebitsreiniging | Opslag voor de ingelogde patiënt, ook bij een meegestuurd ander patiëntnummer. Succesmelding zichtbaar. | Geslaagd |
+| Assistent boekt controle | Opslag voor de opgegeven patiënt en een succesmelding. | Geslaagd |
+| Assistent opent het zijmenu | Link naar de afspraakpagina is zichtbaar bij Patiënt zoeken en gemarkeerd op de afspraakpagina. | Geslaagd |
+| Ongeldige invoer | Vijf Nederlandse veldmeldingen. Geen extra afspraak. | Geslaagd |
+| Verkeerde behandelaarsrol | Gebitsreiniging bij een tandarts geweigerd. Geen extra afspraak. | Geslaagd |
+| Tijdslot tussentijds bezet | Melding over het bezette tijdstip. De bestaande afspraak blijft bewaard. | Geslaagd |
+| Weekend | Geen vrije tijden zichtbaar. Geforceerde boeking geweigerd. | Geslaagd |
+| Inactieve patiënt | Boeking geweigerd met een patiëntmelding. | Geslaagd |
+| Overlap in de agenda van de patiënt | Een tweede afspraak bij een andere behandelaar op hetzelfde tijdstip wordt geweigerd. | Geslaagd |
+| Gast en onbevoegde rol | Gast doorgestuurd naar inloggen. Beheerder krijgt HTTP 403. | Beide tests geslaagd |
+| Bestaande mondhygiënistenagenda | Details, toegangscontrole en foutafhandeling blijven volgens de bestaande tests werken. | 8 tests geslaagd |
+
+De HTTP-tests gebruiken de routes zoals de applicatie ze laadt via `routes/web.php`. Gelijktijdige aanvragen op MySQL en een handmatige browserdemo zijn nog niet getest.
