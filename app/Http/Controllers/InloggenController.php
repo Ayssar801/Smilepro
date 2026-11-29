@@ -57,11 +57,6 @@ class InloggenController extends Controller
         return $this->dashboard('Tandarts', 'tandarts.dashboard');
     }
 
-    public function mondhygienist(): View
-    {
-        return $this->dashboard('Mondhygiënist', 'mondhygienist.dashboard');
-    }
-
     public function patient(): View
     {
         return $this->dashboard('Patiënt', 'patient.dashboard');
