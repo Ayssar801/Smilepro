@@ -54,8 +54,10 @@ class InloggenTest extends TestCase
 
         $this->get(route('mondhygienist.dashboard'))
             ->assertOk()
-            ->assertSee('Welkom, Lina de Groot')
-            ->assertSee('Je bent ingelogd als mondhygiënist.');
+            ->assertSee('Lina de Groot')
+            ->assertSee('Agenda vandaag')
+            ->assertSee('Dhr. J. Bakker')
+            ->assertSee('Mevr. S. Meijer');
     }
 
     public function test_patient_komt_op_het_dashboard(): void

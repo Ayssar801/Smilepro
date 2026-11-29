@@ -42,6 +42,8 @@ class DatabaseSeeder extends Seeder
         $this->patient('P-10302', 'Eva', 'de Vries', '1995-11-04', 'eva.devries@example.nl');
         $this->patient('P-10417', 'Noah', 'Bakker', '2001-06-21', 'noah.bakker@example.nl');
         $this->patient('P-10521', 'Kim', 'de Boer', '1992-07-30', 'inactief.patient@example.nl', false);
+
+        $this->call(MondhygienistAgendaSeeder::class);
     }
 
     private function patient(string $nummer, string $voornaam, string $achternaam, string $geboortedatum, string $email, bool $actief = true): void

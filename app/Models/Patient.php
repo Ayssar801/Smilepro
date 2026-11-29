@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'GebruikerId',
@@ -41,6 +42,11 @@ class Patient extends Model
     public function volledigeNaam(): string
     {
         return trim($this->Voornaam.' '.$this->Achternaam);
+    }
+
+    public function afspraken(): HasMany
+    {
+        return $this->hasMany(Afspraak::class, 'PatientId', 'Id');
     }
 
     public function adres(): string
