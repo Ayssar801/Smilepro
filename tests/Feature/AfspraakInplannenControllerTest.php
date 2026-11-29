@@ -107,6 +107,23 @@ class AfspraakInplannenControllerTest extends TestCase
         $this->assertDatabaseCount('Afspraak', $aantal);
     }
 
+    public function test_assistent_opent_afspraakpagina_via_zijmenu(): void
+    {
+        $this->seed();
+        $url = route('afspraken.inplannen');
+
+        $this->actingAs($this->gebruiker('assistent@smilepro.nl'))
+            ->get(route('assistent.patienten'))
+            ->assertOk()
+            ->assertSee('href="'.$url.'"', false)
+            ->assertSee('Afspraak inplannen');
+
+        $this->get($url)
+            ->assertOk()
+            ->assertSee('class="nav-item is-active" href="'.$url.'"', false)
+            ->assertSee('aria-current="page"', false);
+    }
+
     public function test_patient_kan_geen_reiniging_bij_een_tandarts_boeken(): void
     {
         $this->agendaVoorbereiden();
