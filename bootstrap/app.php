@@ -26,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
 
+            if ($request->is('afspraken/inplannen')) {
+                return response()->view('afspraak-inplannen-database-fout', ['databaseFout' => true], 503);
+            }
+
             $datumWeergave = ucfirst(today()
                 ->locale((string) config('app.locale'))
                 ->translatedFormat('l j F Y'));

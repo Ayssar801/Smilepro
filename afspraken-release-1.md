@@ -54,6 +54,14 @@ Patiënten kunnen een controle of gebitsreiniging boeken. Assistenten kunnen dez
 **Dan** zie ik een foutmelding voor elk ongeldig veld  
 **En** wordt er geen afspraak opgeslagen.
 
+### Databaseverbinding
+
+**Scenario: De databasenaam is leeg**
+
+- **Gegeven** dat de databaseverbinding door een lege databasenaam niet werkt
+- **Wanneer** ik de afspraakpagina open of het afspraakformulier verstuur
+- **Dan** toont SmilePro de melding **Database niet gekoppeld** en de knop **Opnieuw proberen**.
+
 ## Uitgangspunten voor de agenda
 
 - De praktijkagenda gebruikt de tijdzone Europe/Amsterdam. De praktijk is voor Release 1 open van maandag tot en met vrijdag van 09.00 tot 17.00 uur. De laatste starttijd is 16.30 uur.
@@ -63,7 +71,7 @@ Patiënten kunnen een controle of gebitsreiniging boeken. Assistenten kunnen dez
 
 ## Uitgevoerde tests
 
-De gecombineerde PHPUnit-run gebruikte SQLite in het geheugen en een tijdelijke applicatiesleutel voor het testproces. **20 van 20 tests slaagden met 112 assertions.** Daarvan waren 12 tests voor de nieuwe flow en 8 voor de bestaande mondhygiënistenagenda. De eerste run stopte op een ontbrekende applicatiesleutel. Met de tijdelijke sleutel zijn beide testbestanden opnieuw uitgevoerd. De bestaande afhankelijkheden zijn voor deze run op PHP 8.4.0 geïnstalleerd met een tijdelijke omzeiling van Composers PHP-versiecontrole. Voor een gewone installatie is PHP 8.4.1 of hoger nodig.
+De gecombineerde PHPUnit-run gebruikte SQLite in het geheugen en een tijdelijke applicatiesleutel voor het testproces. **22 van 22 tests slaagden met 120 assertions.** Daarvan waren 14 tests voor de boekingsflow en 8 voor de bestaande mondhygiënistenagenda. De bestaande afhankelijkheden zijn voor deze run op PHP 8.4.0 geïnstalleerd met een tijdelijke omzeiling van Composers PHP-versiecontrole. Voor een gewone installatie is PHP 8.4.1 of hoger nodig.
 
 | Uitgevoerd scenario | Verwacht | Werkelijk |
 | --- | --- | --- |
@@ -71,6 +79,7 @@ De gecombineerde PHPUnit-run gebruikte SQLite in het geheugen en een tijdelijke 
 | Patiënt boekt gebitsreiniging | Opslag voor de ingelogde patiënt, ook bij een meegestuurd ander patiëntnummer. Succesmelding zichtbaar. | Geslaagd |
 | Assistent boekt controle | Opslag voor de opgegeven patiënt en een succesmelding. | Geslaagd |
 | Assistent opent het zijmenu | Link naar de afspraakpagina is zichtbaar bij Patiënt zoeken en gemarkeerd op de afspraakpagina. | Geslaagd |
+| Lege databasenaam | GET en POST tonen HTTP 503 en de melding Database niet gekoppeld. Het boekingsformulier is afwezig. | Beide tests geslaagd |
 | Ongeldige invoer | Vijf Nederlandse veldmeldingen. Geen extra afspraak. | Geslaagd |
 | Verkeerde behandelaarsrol | Gebitsreiniging bij een tandarts geweigerd. Geen extra afspraak. | Geslaagd |
 | Tijdslot tussentijds bezet | Melding over het bezette tijdstip. De bestaande afspraak blijft bewaard. | Geslaagd |

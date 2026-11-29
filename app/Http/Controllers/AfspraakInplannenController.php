@@ -7,7 +7,6 @@ use App\Models\Gebruiker;
 use App\Models\Medewerker;
 use App\Models\Patient;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -120,12 +119,6 @@ class AfspraakInplannenController extends Controller
             }, attempts: 3);
         } catch (ValidationException $exception) {
             return redirect()->route('afspraken.inplannen', $keuze)->withErrors($exception->errors())->withInput();
-        } catch (QueryException $exception) {
-            report($exception);
-
-            return redirect()->route('afspraken.inplannen')->withErrors([
-                'opslag' => 'De afspraak kon niet worden opgeslagen. Probeer het later opnieuw.',
-            ]);
         }
 
         return redirect()->route('afspraken.inplannen', $keuze)

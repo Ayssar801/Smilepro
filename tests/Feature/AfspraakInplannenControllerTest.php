@@ -7,6 +7,7 @@ use App\Models\Gebruiker;
 use App\Models\Patient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class AfspraakInplannenControllerTest extends TestCase
@@ -122,6 +123,26 @@ class AfspraakInplannenControllerTest extends TestCase
             ->assertOk()
             ->assertSee('class="nav-item is-active" href="'.$url.'"', false)
             ->assertSee('aria-current="page"', false);
+    }
+
+    #[TestWith(['GET'])]
+    #[TestWith(['POST'])]
+    public function test_lege_databasenaam_toont_een_melding_op_de_afspraakroute(string $methode): void
+    {
+        config([
+            'database.connections.afspraken_zonder_database' => [
+                'driver' => 'sqlite',
+                'database' => '',
+            ],
+            'session.driver' => 'database',
+            'session.connection' => 'afspraken_zonder_database',
+        ]);
+
+        $this->call($methode, route('afspraken.inplannen'))
+            ->assertServiceUnavailable()
+            ->assertSee('Database niet gekoppeld')
+            ->assertSee('De pagina Afspraak inplannen kan niet worden geladen omdat de database niet is gekoppeld.')
+            ->assertDontSee('Bekijk beschikbaarheid');
     }
 
     public function test_patient_kan_geen_reiniging_bij_een_tandarts_boeken(): void
