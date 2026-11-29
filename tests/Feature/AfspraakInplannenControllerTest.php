@@ -82,6 +82,126 @@ class AfspraakInplannenControllerTest extends TestCase
         ]);
     }
 
+    public function test_assistent_krijgt_foutmeldingen_bij_ongeldige_invoer(): void
+    {
+        $this->agendaVoorbereiden();
+        $aantal = Afspraak::query()->count();
+
+        $this->actingAs($this->gebruiker('assistent@smilepro.nl'))
+            ->from(route('afspraken.inplannen'))
+            ->post(route('afspraken.opslaan'), [
+                'behandeling' => 'Onbekend',
+                'datum' => '2026-02-30',
+                'tijd' => '25:00',
+                'patientnummer' => 'ongeldig',
+            ])
+            ->assertRedirect(route('afspraken.inplannen'))
+            ->assertSessionHasErrors([
+                'behandeling' => 'Kies een geldig afspraaktype.',
+                'datum' => 'Kies een geldige datum vanaf vandaag.',
+                'medewerker_id' => 'Kies een geldige behandelaar.',
+                'tijd' => 'Kies een geldig tijdstip.',
+                'patientnummer' => 'Vul een patiëntnummer in zoals P-10248.',
+            ]);
+
+        $this->assertDatabaseCount('Afspraak', $aantal);
+    }
+
+    public function test_patient_kan_geen_reiniging_bij_een_tandarts_boeken(): void
+    {
+        $this->agendaVoorbereiden();
+        $aantal = Afspraak::query()->count();
+        $gegevens = $this->keuze();
+        $gegevens['behandeling'] = 'Gebitsreiniging';
+
+        $this->actingAs($this->gebruiker('jan.jansen@example.nl'))
+            ->post(route('afspraken.opslaan'), $gegevens)
+            ->assertSessionHasErrors(['medewerker_id' => 'Deze behandelaar is niet beschikbaar voor dit afspraaktype.']);
+
+        $this->assertDatabaseCount('Afspraak', $aantal);
+    }
+
+    public function test_vrij_tijdstip_wordt_bij_opslaan_geweigerd_als_het_intussen_bezet_is(): void
+    {
+        $this->agendaVoorbereiden();
+        $gegevens = $this->keuze();
+        $url = route('afspraken.inplannen', ['behandeling' => 'Controle', 'datum' => '2026-11-30']);
+
+        $this->actingAs($this->gebruiker('jan.jansen@example.nl'))->get($url)
+            ->assertOk()
+            ->assertSee('value="09:00"', false);
+
+        $bestaand = $this->bestaandeAfspraak($gegevens, '09:00:00');
+        $aantal = Afspraak::query()->count();
+
+        $this->post(route('afspraken.opslaan'), $gegevens)
+            ->assertRedirect($url)
+            ->assertSessionHasErrors(['tijd' => 'Dit tijdstip is niet (meer) beschikbaar. Kies een ander tijdstip.']);
+
+        $this->assertDatabaseCount('Afspraak', $aantal);
+        $this->assertModelExists($bestaand);
+    }
+
+    public function test_weekend_toont_geen_vrije_tijden_en_een_geforceerde_boeking_wordt_geweigerd(): void
+    {
+        $this->agendaVoorbereiden();
+        $gegevens = $this->keuze();
+        $gegevens['datum'] = '2026-12-05';
+        $aantal = Afspraak::query()->count();
+
+        $this->actingAs($this->gebruiker('jan.jansen@example.nl'))
+            ->get(route('afspraken.inplannen', ['behandeling' => 'Controle', 'datum' => '2026-12-05']))
+            ->assertOk()
+            ->assertSee('Geen vrije tijden op deze datum.');
+
+        $this->post(route('afspraken.opslaan'), $gegevens)->assertSessionHasErrors('tijd');
+
+        $this->assertDatabaseCount('Afspraak', $aantal);
+    }
+
+    public function test_assistent_kan_geen_afspraak_voor_een_inactieve_patient_boeken(): void
+    {
+        $this->agendaVoorbereiden();
+        $aantal = Afspraak::query()->count();
+
+        $this->actingAs($this->gebruiker('assistent@smilepro.nl'))
+            ->post(route('afspraken.opslaan'), $this->keuze() + ['patientnummer' => 'P-10521'])
+            ->assertSessionHasErrors(['patientnummer' => 'Er is geen actieve patiënt gevonden.']);
+
+        $this->assertDatabaseCount('Afspraak', $aantal);
+    }
+
+    public function test_assistent_kan_geen_overlappende_afspraken_voor_dezelfde_patient_maken(): void
+    {
+        $this->agendaVoorbereiden();
+        $this->bestaandeAfspraak($this->keuze('Gebitsreiniging'), '09:00:00');
+        $aantal = Afspraak::query()->count();
+
+        $this->actingAs($this->gebruiker('assistent@smilepro.nl'))
+            ->post(route('afspraken.opslaan'), $this->keuze() + ['patientnummer' => 'P-10302'])
+            ->assertSessionHasErrors(['tijd' => 'Dit tijdstip is niet (meer) beschikbaar. Kies een ander tijdstip.']);
+
+        $this->assertDatabaseCount('Afspraak', $aantal);
+    }
+
+    public function test_gast_wordt_naar_inloggen_gestuurd(): void
+    {
+        $this->get(route('afspraken.inplannen'))->assertRedirect(route('login'));
+        $this->post(route('afspraken.opslaan'))->assertRedirect(route('login'));
+    }
+
+    public function test_onbevoegde_rol_kan_beschikbaarheid_niet_bekijken_of_boeken(): void
+    {
+        $this->agendaVoorbereiden();
+        $aantal = Afspraak::query()->count();
+
+        $this->actingAs($this->gebruiker('beheerder@smilepro.nl'))
+            ->get(route('afspraken.inplannen'))->assertForbidden();
+        $this->post(route('afspraken.opslaan'), $this->keuze())->assertForbidden();
+
+        $this->assertDatabaseCount('Afspraak', $aantal);
+    }
+
     private function agendaVoorbereiden(): void
     {
         $this->travelTo(Carbon::parse('2026-11-27 08:00', 'Europe/Amsterdam'));
