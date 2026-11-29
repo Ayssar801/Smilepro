@@ -246,6 +246,710 @@ select:focus {
     color: var(--muted);
 }
 
+.agenda-filter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 20px;
+}
+
+.agenda-filter input { margin: 0; }
+.agenda-filter .button { width: auto; margin: 0; }
+
+.appointment-table td:first-child {
+    white-space: nowrap;
+    font-weight: 700;
+}
+
+.appointment-table td:last-child { color: var(--muted); }
+
+.agenda-page {
+    min-height: 100vh;
+    background: #f5f8fc;
+    color: #273448;
+}
+
+.agenda-page > .topbar { display: none; }
+
+.agenda-page > .page {
+    display: block;
+    min-height: 100vh;
+    padding: 0;
+}
+
+.agenda-shell {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.agenda-sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: #fff;
+    border-right: 1px solid #e3eaf2;
+}
+
+.agenda-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 52px;
+    padding: 8px 18px;
+    color: #263449;
+    border-bottom: 1px solid #e8edf4;
+    text-decoration: none;
+}
+
+.agenda-brand-mark {
+    color: #438dce;
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.agenda-brand strong,
+.agenda-brand small,
+.agenda-profile strong,
+.agenda-profile small {
+    display: block;
+}
+
+.agenda-brand strong {
+    color: var(--teal);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+.agenda-brand small,
+.agenda-profile small { color: #8995a5; font-size: 0.68rem; }
+
+.agenda-nav {
+    display: grid;
+    gap: 5px;
+    padding: 10px 12px;
+}
+
+.agenda-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 34px;
+    padding: 7px 10px;
+    color: #59677a;
+    border-radius: 6px;
+    font-size: 0.77rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+a.agenda-nav-item:hover,
+.agenda-nav-item.is-active {
+    color: #fff;
+    background: var(--teal);
+}
+
+.agenda-nav-item.is-unavailable { color: #8995a5; }
+
+.agenda-nav-icon {
+    width: 14px;
+    color: inherit;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.agenda-sidebar-footer {
+    display: grid;
+    gap: 10px;
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid #e8edf4;
+}
+
+.agenda-profile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.agenda-profile strong {
+    overflow: hidden;
+    color: #354256;
+    font-size: 0.68rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.agenda-avatar {
+    display: grid;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    place-items: center;
+    color: #fff;
+    background: #70c4d2;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.agenda-logout {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0;
+    color: #d65f72;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+
+.agenda-main { min-width: 0; }
+
+.agenda-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 52px;
+    padding: 10px 24px;
+    background: #fff;
+    border-bottom: 1px solid #e3eaf2;
+    color: #59677a;
+    font-size: 0.69rem;
+}
+
+.agenda-topbar p { margin: 0; }
+.agenda-topbar time { white-space: nowrap; }
+.agenda-divider { padding: 0 9px; color: #a4afbd; }
+
+.agenda-content {
+    width: min(100%, 1120px);
+    margin: 0 auto;
+    padding: 22px 30px 48px;
+}
+
+.agenda-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 14px;
+}
+
+.agenda-heading .eyebrow { display: none; }
+.agenda-heading h1 { font-size: 1.22rem; }
+
+.agenda-day-switch {
+    display: inline-flex;
+    padding: 3px;
+    background: #edf2f7;
+    border-radius: 7px;
+}
+
+.agenda-day-switch a {
+    padding: 5px 12px;
+    color: #657387;
+    border-radius: 5px;
+    font-size: 0.68rem;
+    text-decoration: none;
+}
+
+.agenda-day-switch a.is-selected {
+    color: #354256;
+    background: #fff;
+    box-shadow: 0 1px 3px #1f29371c;
+    font-weight: 700;
+}
+
+.agenda-filter {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 12px;
+}
+
+.agenda-filter label { margin: 0; color: #657387; font-size: 0.72rem; }
+.agenda-filter input { width: auto; margin: 0; padding: 5px 8px; border-color: #e0e7f0; border-radius: 6px; font-size: 0.72rem; }
+.agenda-filter .button { width: auto; margin: 0; padding: 6px 11px; border-radius: 6px; font-size: 0.7rem; }
+
+.agenda-table-wrap {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e2e9f1;
+    border-radius: 9px;
+    box-shadow: 0 1px 3px #25364a0a;
+}
+
+.agenda-table-wrap table {
+    border: 0;
+    border-radius: 0;
+}
+
+.appointment-table th,
+.appointment-table td {
+    padding: 11px 16px;
+    border-bottom: 1px solid #e9eef4;
+    font-size: 0.7rem;
+}
+
+.appointment-table th {
+    height: 36px;
+    color: #778499;
+    background: #f0f4f8;
+    font-size: 0.61rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.appointment-table tbody tr:last-child td { border-bottom: 0; }
+.appointment-table tbody tr:hover { background: #f8fbff; }
+.appointment-table td:first-child { width: 115px; color: #354256; }
+.appointment-table td:nth-child(2) { width: 34%; color: #354256; }
+.appointment-table td:nth-child(2) strong { display: block; font-size: 0.7rem; }
+.appointment-table td:last-child { color: #59677a; }
+
+.agenda-patient-number {
+    display: block;
+    margin-top: 2px;
+    color: #8491a3;
+    font-size: 0.62rem;
+}
+
+.agenda-patient-link {
+    color: #354256;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.agenda-patient-link:hover { color: var(--teal); text-decoration: underline; }
+
+.agenda-treatment {
+    display: inline-block;
+    padding: 4px 7px;
+    color: #58677b;
+    background: #f0f3f7;
+    border-radius: 4px;
+    font-size: 0.64rem;
+}
+
+.agenda-empty {
+    margin: 0;
+    padding: 20px;
+    color: #718096;
+    background: #fff;
+    border: 1px solid #e2e9f1;
+    border-radius: 9px;
+    font-size: 0.8rem;
+}
+
+.patient-page-lead {
+    margin: 6px 0 0;
+    color: #718096;
+    font-size: 0.78rem;
+}
+
+.patient-detail-content {
+    display: grid;
+    gap: 16px;
+}
+
+.patient-back-link {
+    justify-self: start;
+    color: #657387;
+    font-size: 0.7rem;
+    text-decoration: none;
+}
+
+.patient-back-link:hover { color: var(--teal); }
+
+.patient-detail-card {
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e2e9f1;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px #25364a0a;
+}
+
+.patient-detail-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.patient-section-label {
+    margin: 0 0 3px;
+    color: #8491a3;
+    font-size: 0.59rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.patient-detail-heading h1 { font-size: 1.15rem; }
+
+.patient-status {
+    padding: 4px 8px;
+    color: #58677b;
+    background: #f0f3f7;
+    border-radius: 4px;
+    font-size: 0.64rem;
+}
+
+.patient-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 0;
+}
+
+.patient-facts dt {
+    margin-bottom: 3px;
+    color: #8491a3;
+    font-size: 0.59rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.patient-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: #354256;
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.patient-card-title {
+    margin: 0 0 10px;
+    color: #46546a;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.patient-medical-notes {
+    margin: 0;
+    padding: 12px;
+    color: #58677b;
+    background: #f5f8fb;
+    border-radius: 5px;
+    font-size: 0.68rem;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+.patient-history-table { overflow-x: auto; }
+.patient-history-table table { min-width: 520px; }
+.patient-history-table .appointment-table th,
+.patient-history-table .appointment-table td { padding: 8px 10px; }
+
+.agenda-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 11px;
+    color: #fff;
+    background: var(--teal);
+    border: 1px solid var(--teal);
+    border-radius: 5px;
+    font-size: 0.67rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.agenda-action:hover {
+    background: var(--teal-dark);
+    border-color: var(--teal-dark);
+}
+.patient-return-agenda { justify-self: start; }
+
+.patient-unavailable {
+    margin: 0;
+    padding: 14px;
+    color: #9f1239;
+    background: #fef2f2;
+    border: 1px solid #fecdd3;
+    border-radius: 6px;
+    font-size: 0.78rem;
+}
+
+.agenda-cards { display: none; }
+
+.afspraak-detail-content {
+    display: grid;
+    gap: 14px;
+}
+
+.afspraak-detail-content > h1 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.afspraak-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    color: #657387;
+    font-size: 0.72rem;
+}
+
+.afspraak-breadcrumb a {
+    color: var(--teal);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.afspraak-breadcrumb a:hover { text-decoration: underline; }
+
+.afspraak-release-badge {
+    justify-self: end;
+    padding: 4px 10px;
+    color: var(--teal-dark);
+    background: #f0fdfa;
+    border-radius: 5px;
+    font-size: 0.66rem;
+    font-weight: 650;
+}
+
+.afspraak-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.afspraak-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e2e9f1;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px #25364a0a;
+}
+
+.afspraak-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.afspraak-card-title {
+    margin: 0;
+    color: var(--teal);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.afspraak-status {
+    padding: 3px 8px;
+    color: var(--teal-dark);
+    background: #f0fdfa;
+    border-radius: 4px;
+    font-size: 0.64rem;
+    font-weight: 650;
+}
+
+.afspraak-patient-number {
+    color: #8491a3;
+    font-size: 0.66rem;
+    font-weight: 600;
+}
+
+.afspraak-facts {
+    display: grid;
+    gap: 10px;
+    margin: 14px 0 0;
+}
+
+.afspraak-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.afspraak-facts dt {
+    color: #8491a3;
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.afspraak-facts dd {
+    margin: 0;
+    color: #354256;
+    font-size: 0.7rem;
+    font-weight: 650;
+    text-align: right;
+}
+
+.afspraak-dossier-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 16px;
+    padding: 8px 12px;
+    color: var(--teal);
+    background: #f3f7f6;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 0.69rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.afspraak-dossier-link:hover { background: #e6f4f1; }
+
+.afspraak-autosave {
+    color: #8491a3;
+    font-size: 0.64rem;
+}
+
+.afspraak-notities-body {
+    margin-top: 12px;
+    padding: 12px;
+    color: #46546a;
+    background: #f5f8fb;
+    border: 1px solid #e2e9f1;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.afspraak-notities-leeg { color: #8491a3; }
+
+.afspraak-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.afspraak-back-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    color: #58677b;
+    background: #fff;
+    border: 1px solid #e2e9f1;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.afspraak-back-link:hover {
+    color: var(--teal);
+    border-color: var(--teal);
+}
+
+.afspraak-afronden-btn {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.afspraak-popup-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: #1e293b80;
+    backdrop-filter: blur(2px);
+}
+
+.afspraak-popup {
+    width: min(100%, 400px);
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #fecdd3;
+    border-radius: 12px;
+    box-shadow: 0 20px 45px #0f172a33;
+    text-align: center;
+}
+
+.afspraak-popup-db-icon {
+    display: grid;
+    place-items: center;
+    margin: 0 auto 12px;
+}
+
+.afspraak-skeleton-bg {
+    filter: blur(1.5px);
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+}
+
+.afspraak-skeleton-rows {
+    display: grid;
+    gap: 1px;
+    background: #e9eef4;
+}
+
+.afspraak-skeleton-row {
+    display: grid;
+    grid-template-columns: 90px 1fr 160px;
+    gap: 20px;
+    padding: 18px 16px;
+    background: #fff;
+}
+
+.afspraak-skeleton-row span {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 4px;
+}
+
+.afspraak-popup-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 12px;
+    place-items: center;
+    color: #9f1239;
+    background: #ffe4e6;
+    border-radius: 50%;
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.afspraak-popup h2 {
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-size: 1.05rem;
+}
+
+.afspraak-popup p {
+    margin: 0 0 18px;
+    color: #64748b;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.afspraak-popup-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
@@ -302,7 +1006,48 @@ th {
     .menu-state:checked + .shell .sidebar { display: flex; }
     .workspace { padding: 20px 16px 40px; }
     .search-form { grid-template-columns: 1fr; }
+    .agenda-filter { grid-template-columns: 1fr; }
     .search-button { width: 100%; }
+    .agenda-filter .button { width: 100%; }
     .result-table { display: none; }
     .result-cards { display: block; }
+}
+
+@media (max-width: 700px) {
+    .agenda-shell { grid-template-columns: 1fr; }
+    .agenda-sidebar { position: static; height: auto; border-right: 0; }
+    .agenda-brand { min-height: 48px; }
+    .agenda-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 7px 10px; }
+    .agenda-nav-item { justify-content: center; padding-inline: 5px; font-size: 0.67rem; }
+    .agenda-sidebar-footer { display: none; }
+    .agenda-topbar { min-height: 42px; padding: 8px 14px; font-size: 0.61rem; }
+    .agenda-topbar p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .agenda-topbar time { display: none; }
+    .agenda-content { padding: 20px 14px 32px; }
+    .agenda-heading { align-items: flex-start; }
+    .agenda-heading h1 { font-size: 1.12rem; }
+    .agenda-filter { flex-wrap: wrap; }
+    .agenda-filter label { width: 100%; }
+    .agenda-filter input { flex: 1; min-width: 130px; }
+    .agenda-table-wrap { display: none; }
+    .agenda-table-wrap.patient-list-table { display: block; overflow-x: auto; }
+    .agenda-cards { display: grid; gap: 8px; }
+    .agenda-card {
+        display: grid;
+        grid-template-columns: 55px minmax(0, 1fr);
+        gap: 8px 12px;
+        padding: 12px;
+        background: #fff;
+        border: 1px solid #e2e9f1;
+        border-radius: 8px;
+    }
+    .agenda-card > div:nth-child(2) strong { display: block; font-size: 0.72rem; }
+    .agenda-card .agenda-treatment { grid-column: 2; justify-self: start; }
+    .agenda-card-time { color: #354256; font-size: 0.72rem; font-weight: 700; }
+    .patient-detail-content { gap: 10px; }
+    .patient-detail-card { padding: 14px; }
+    .patient-facts { grid-template-columns: 1fr; gap: 10px; }
+    .afspraak-detail-grid { grid-template-columns: 1fr; gap: 10px; }
+    .afspraak-card { padding: 14px; }
+    .afspraak-actions { flex-direction: column; align-items: stretch; }
 }
