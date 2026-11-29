@@ -81,3 +81,28 @@ De gecombineerde PHPUnit-run gebruikte SQLite in het geheugen en een tijdelijke 
 | Bestaande mondhygiënistenagenda | Details, toegangscontrole en foutafhandeling blijven volgens de bestaande tests werken. | 8 tests geslaagd |
 
 De HTTP-tests gebruiken de routes zoals de applicatie ze laadt via `routes/web.php`. Gelijktijdige aanvragen op MySQL en een handmatige browserdemo zijn nog niet getest.
+
+## Lokaal starten en demonstreren
+
+Gebruik PHP 8.4.1 of hoger met PDO SQLite. Voer onderstaande instructies uit in PowerShell vanuit de projectmap. Gebruik voor de seeder een nieuwe, lege lokale database. Sla het aanmaken van bestanden over als ze al bestaan.
+
+```powershell
+composer install
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
+if (Select-String -Path .env -Pattern '^APP_KEY=\s*$' -Quiet) { php artisan key:generate --no-interaction }
+php artisan migrate --seed --no-interaction
+php artisan serve --no-interaction
+```
+
+Open op het lokale adres dat Artisan toont eerst `/inloggen` en na inloggen `/afspraken/inplannen`. De bestaande seeder levert beide demoaccounts met het wachtwoord `password`.
+
+1. Log in als `jan.jansen@example.nl`. Kies **Controle** en een toekomstige werkdag om de agenda van Sara Veldman te bekijken. Kies daarna **Gebitsreiniging**, selecteer een vrij tijdstip bij Lina de Groot en plan de afspraak in.
+2. Log in als `assistent@smilepro.nl`. Klik links op **Afspraak inplannen**. Kies **Controle**, een toekomstige werkdag en een vrij tijdstip. Vul patiëntnummer `P-10302` in en plan de afspraak in.
+3. Voor het bezette tijdslot open je vóór het boeken hetzelfde vrije tijdstip in twee tabbladen. Boek eerst in het ene tabblad. Verstuur daarna het formulier met dezelfde tijd vanuit het andere tabblad en controleer de foutmelding.
+
+De uitgevoerde testopdracht, bij een ingevulde lokale `APP_KEY`:
+
+```powershell
+php vendor/bin/phpunit --do-not-cache-result tests/Feature/AfspraakInplannenControllerTest.php tests/Feature/MondhygienistAfspraakControllerTest.php
+```
