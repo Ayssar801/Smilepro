@@ -23,14 +23,20 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(['layouts.smilepro', 'layouts.praktijk'], function ($view): void {
-            $gebruiker = Auth::user();
             $rol = null;
             $home = route('login');
 
-            if ($gebruiker instanceof Gebruiker) {
-                $gebruiker->loadMissing('rol');
-                $rol = $gebruiker->rol?->Naam;
-                $home = route($gebruiker->startroute());
+            try {
+                $gebruiker = Auth::user();
+
+                if ($gebruiker instanceof Gebruiker) {
+                    $gebruiker->loadMissing('rol');
+                    $rol = $gebruiker->rol?->Naam;
+                    $home = route($gebruiker->startroute());
+                }
+            } catch (\Throwable) {
+                $rol = null;
+                $home = route('login');
             }
 
             $view->with([
