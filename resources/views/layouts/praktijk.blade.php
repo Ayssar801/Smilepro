@@ -29,6 +29,9 @@
             @else
                 <a class="nav-item {{ request()->routeIs('assistent.patienten', 'assistent.patient') ? 'is-active' : '' }}" href="{{ route('assistent.patienten') }}" @if (request()->routeIs('assistent.patienten', 'assistent.patient')) aria-current="page" @endif>Patiënt zoeken</a>
                 <a class="nav-item {{ request()->routeIs('assistent.toevoegen') ? 'is-active' : '' }}" href="{{ route('assistent.toevoegen') }}" @if (request()->routeIs('assistent.toevoegen')) aria-current="page" @endif>Patiënt toevoegen</a>
+                @if ($huidigeRol === 'Assistent')
+                    <a class="nav-item {{ request()->routeIs('afspraken.inplannen') ? 'is-active' : '' }}" href="{{ route('afspraken.inplannen') }}" @if (request()->routeIs('afspraken.inplannen')) aria-current="page" @endif>Afspraak inplannen</a>
+                @endif
             @endif
         </aside>
         <main class="workspace">
