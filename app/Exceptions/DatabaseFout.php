@@ -88,7 +88,7 @@ class DatabaseFout
         if ($request->is('mondhygienist')) {
             return self::mondhygienist(
                 'agenda',
-                'Agenda vandaag',
+                'Agenda',
                 'De agenda-informatie kan op dit moment niet worden geladen. Probeer het later opnieuw.',
             );
         }

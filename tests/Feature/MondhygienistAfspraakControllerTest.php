@@ -45,7 +45,10 @@ class MondhygienistAfspraakControllerTest extends TestCase
 
         $this->actingAs($gebruiker)
             ->get(route('mondhygienist.afspraken'))
-            ->assertRedirect(route('mondhygienist.afspraak', $eersteAfspraak->Id));
+            ->assertOk()
+            ->assertSee(route('mondhygienist.afspraak', $eersteAfspraak->Id))
+            ->assertDontSee('De afspraakgegevens kunnen niet worden geladen.')
+            ->assertDontSee('Er zijn nog geen afspraken om te openen.');
 
         $this->actingAs($gebruiker)
             ->get(route('mondhygienist.afspraak', $afspraak->Id))
@@ -60,6 +63,18 @@ class MondhygienistAfspraakControllerTest extends TestCase
             ->assertSee('+31 6 1234 5678')
             ->assertSee('t.devries@gmail.com')
             ->assertSee('Geen allergieën bekend.');
+    }
+
+    public function test_lege_afspraaklijst_is_geen_laadfout(): void
+    {
+        $gebruiker = $this->mondhygienist();
+        Afspraak::query()->delete();
+
+        $this->actingAs($gebruiker)
+            ->get(route('mondhygienist.afspraken'))
+            ->assertOk()
+            ->assertSee('Er zijn nog geen afspraken om te openen.')
+            ->assertDontSee('De afspraakgegevens kunnen niet worden geladen.');
     }
 
     public function test_niet_beschikbare_afspraakgegevens_tonen_alleen_de_foutmelding(): void

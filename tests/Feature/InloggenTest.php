@@ -55,7 +55,7 @@ class InloggenTest extends TestCase
         $this->get(route('mondhygienist.dashboard'))
             ->assertOk()
             ->assertSee('Lina de Groot')
-            ->assertSee('Agenda vandaag')
+            ->assertSee('Komende afspraken')
             ->assertSee('Dhr. J. Bakker')
             ->assertSee('Mevr. S. Meijer');
     }

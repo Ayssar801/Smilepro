@@ -13,15 +13,16 @@ class MondhygienistAfsprakenTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_mondhygienist_ziet_afspraken_van_de_geselecteerde_dag_op_tijd(): void
+    public function test_mondhygienist_ziet_eigen_afspraken_per_dag_zonder_datumkeuze(): void
     {
         $gebruiker = $this->mondhygienist();
         $patienten = Patient::query()->orderBy('Id')->get();
-        $datum = '2026-05-12';
+        $vandaag = today()->toDateString();
+        $morgen = today()->addDay()->toDateString();
 
-        $this->afspraak($gebruiker, $patienten[0], $datum, '10:30', 'Controle en preventie');
-        $this->afspraak($gebruiker, $patienten[1], $datum, '09:00', 'Gebitsreiniging');
-        $this->afspraak($gebruiker, $patienten[2], '2026-05-13', '11:00', 'Andere dag');
+        $this->afspraak($gebruiker, $patienten[0], $vandaag, '10:30', 'Controle en preventie');
+        $this->afspraak($gebruiker, $patienten[1], $vandaag, '09:00', 'Gebitsreiniging');
+        $this->afspraak($gebruiker, $patienten[2], $morgen, '11:00', 'Andere dag');
 
         $andereMondhygienist = Gebruiker::query()->create([
             'RolId' => $gebruiker->RolId,
@@ -38,30 +39,33 @@ class MondhygienistAfsprakenTest extends TestCase
         Afspraak::query()->create([
             'PatientId' => $patienten[2]->Id,
             'MedewerkerId' => $andereMedewerker->Id,
-            'Datum' => $datum,
+            'Datum' => $vandaag,
             'Tijd' => '11:00',
             'Behandeling' => 'Andere mondhygiënist',
         ]);
 
         $this->actingAs($gebruiker)
-            ->get(route('mondhygienist.dashboard', ['datum' => $datum]))
+            ->get(route('mondhygienist.dashboard'))
             ->assertOk()
-            ->assertSee('Agenda vandaag')
+            ->assertSee('Agenda')
+            ->assertSee('Komende afspraken')
+            ->assertDontSee('Kies een datum')
             ->assertSee('Gebitsreiniging')
             ->assertSee('Controle en preventie')
-            ->assertSeeInOrder(['09:00', 'Eva de Vries', 'Gebitsreiniging', '10:30', 'Jan Jansen', 'Controle en preventie'])
-            ->assertDontSee('Andere dag')
+            ->assertSee('Andere dag')
+            ->assertSeeInOrder(['09:00', 'Eva de Vries', 'Gebitsreiniging', '10:30', 'Jan Jansen', 'Controle en preventie', '11:00', 'Andere dag'])
             ->assertDontSee('Andere mondhygiënist');
     }
 
     public function test_mondhygienist_ziet_melding_als_er_geen_afspraken_zijn(): void
     {
         $gebruiker = $this->mondhygienist();
+        Afspraak::query()->delete();
 
         $this->actingAs($gebruiker)
-            ->get(route('mondhygienist.dashboard', ['datum' => '2026-05-12']))
+            ->get(route('mondhygienist.dashboard'))
             ->assertOk()
-            ->assertSee('Er zijn geen afspraken op deze dag.');
+            ->assertSee('Er zijn nog geen afspraken.');
     }
 
     public function test_andere_rollen_kunnen_het_afsprakenoverzicht_niet_bekijken(): void
@@ -76,13 +80,18 @@ class MondhygienistAfsprakenTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_ongeldige_datum_wordt_geweigerd(): void
+    public function test_eerdere_afspraak_staat_in_het_overzicht(): void
     {
         $gebruiker = $this->mondhygienist();
+        $patient = Patient::query()->orderBy('Id')->firstOrFail();
+        $this->afspraak($gebruiker, $patient, '2024-04-12', '09:00', 'Eerdere reiniging');
 
         $this->actingAs($gebruiker)
-            ->get(route('mondhygienist.dashboard', ['datum' => '12-05-2026']))
-            ->assertSessionHasErrors('datum');
+            ->get(route('mondhygienist.dashboard'))
+            ->assertOk()
+            ->assertSee('Eerdere afspraken')
+            ->assertSee('datetime="2024-04-12"', false)
+            ->assertSee('Eerdere reiniging');
     }
 
     public function test_gast_wordt_naar_de_inlogpagina_geleid(): void
