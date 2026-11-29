@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['GebruikerId', 'Voornaam', 'Achternaam', 'IsActief', 'Opmerking'])]
 class Medewerker extends Model
@@ -32,5 +33,10 @@ class Medewerker extends Model
     public function gebruiker(): BelongsTo
     {
         return $this->belongsTo(Gebruiker::class, 'GebruikerId', 'Id');
+    }
+
+    public function afspraken(): HasMany
+    {
+        return $this->hasMany(Afspraak::class, 'MedewerkerId', 'Id');
     }
 }
