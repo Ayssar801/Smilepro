@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Gebruiker;
+use App\Models\Patient;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -32,6 +33,23 @@ class PatientZoekenTest extends TestCase
             ->assertForbidden()
             ->assertDontSee('Jan Jansen')
             ->assertDontSee('P-10248');
+    }
+
+    public function test_opent_met_een_klein_overzicht_van_patienten(): void
+    {
+        $this->patient('P-10000', 'Aaf', 'Aalbers', false);
+        $this->patient('P-10001', 'Anna', 'Achterberg');
+        $this->patient('P-10002', 'Bram', 'Appel');
+        $this->patient('P-19999', 'Zoe', 'Zonder');
+
+        $this->alsAssistent()
+            ->get('/assistent/patienten')
+            ->assertOk()
+            ->assertSee('Overzicht')
+            ->assertSee('Anna Achterberg')
+            ->assertSee('Bram Appel')
+            ->assertDontSee('Aaf Aalbers')
+            ->assertDontSee('Zoe Zonder');
     }
 
     public function test_zoeken_op_naam_toont_de_passende_patient(): void
@@ -76,6 +94,22 @@ class PatientZoekenTest extends TestCase
             ->assertDontSee('Jan Jansen')
             ->assertDontSee('Noah Bakker')
             ->assertDontSee('P-10417');
+    }
+
+    private function patient(string $nummer, string $voornaam, string $achternaam, bool $actief = true): void
+    {
+        Patient::query()->create([
+            'Patientnummer' => $nummer,
+            'Voornaam' => $voornaam,
+            'Achternaam' => $achternaam,
+            'Geboortedatum' => '1990-01-01',
+            'Emailadres' => strtolower($voornaam).'@example.nl',
+            'Straat' => 'Voorbeeldstraat',
+            'Huisnummer' => '1',
+            'Postcode' => '3511 AB',
+            'Woonplaats' => 'Utrecht',
+            'IsActief' => $actief,
+        ]);
     }
 
     private function alsAssistent(): self

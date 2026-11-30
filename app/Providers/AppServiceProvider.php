@@ -23,6 +23,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(['layouts.smilepro', 'layouts.praktijk'], function ($view): void {
+            $gegevens = $view->getData();
+
+            if (($gegevens['databaseFout'] ?? false) === true) {
+                $view->with([
+                    'huidigeRol' => $gegevens['huidigeRol'] ?? null,
+                    'home' => $gegevens['home'] ?? route('login'),
+                ]);
+
+                return;
+            }
+
             $rol = null;
             $home = route('login');
 

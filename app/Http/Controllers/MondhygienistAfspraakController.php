@@ -4,33 +4,27 @@ namespace App\Http\Controllers;
 
 use App\Models\Afspraak;
 use App\Models\Gebruiker;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class MondhygienistAfspraakController extends Controller
 {
-    public function index(Request $request): RedirectResponse|Response
+    public function index(Request $request): View
     {
         $gebruiker = $this->mondhygienist($request);
-
-        $afspraak = Afspraak::query()
-            ->whereHas('medewerker', function ($query) use ($gebruiker): void {
-                $query->where('GebruikerId', $gebruiker->Id);
-            })
-            ->whereDate('Datum', today())
+        $afspraken = $gebruiker->medewerker
+            ->afspraken()
+            ->with('patient')
+            ->orderBy('Datum')
             ->orderBy('Tijd')
-            ->first();
+            ->get();
 
-        if ($afspraak === null) {
-            return response()->view('mondhygienist.afspraken.ontbreekt', [
-                'naam' => $gebruiker->weergavenaam(),
-                'datumWeergave' => $this->datumWeergave(),
-            ], 404);
-        }
-
-        return redirect()->route('mondhygienist.afspraak', $afspraak->Id);
+        return view('mondhygienist.afspraken.index', [
+            'naam' => $gebruiker->weergavenaam(),
+            'datumWeergave' => $this->datumWeergave(),
+            'afspraken' => $afspraken,
+        ]);
     }
 
     public function show(Request $request, int $id): View|Response

@@ -33,7 +33,7 @@
                             <h1 class="afspraak-card-title" id="afspraak-card-title">
                                 <span aria-hidden="true">▦</span> Afspraakgegevens
                             </h1>
-                            <span class="afspraak-status">In gepland</span>
+                            <span class="afspraak-status">Ingepland</span>
                         </div>
 
                         <dl class="afspraak-facts">
@@ -76,7 +76,7 @@
                                 <dt>Naam</dt>
                                 <dd class="afspraak-patient-name">
                                     {{ $afspraak->patient->volledigeNaam() }}
-                                    ({{ $afspraak->patient->Geboortedatum->diffInYears(today()) }} jr)
+                                    ({{ (int) $afspraak->patient->Geboortedatum->diffInYears(today()) }} jr)
                                 </dd>
                             </div>
                             <div>
@@ -107,7 +107,6 @@
                         <h2 class="afspraak-card-title" id="notities-title">
                             <span aria-hidden="true">✏</span> Behandelnotities mondhygiënist
                         </h2>
-                        <span class="afspraak-autosave">Automatisch opgeslagen</span>
                     </div>
                     <div class="afspraak-notities-body">
                         @if (filled($afspraak->patient->Opmerking))
@@ -123,9 +122,6 @@
                     <a class="afspraak-back-link" href="{{ route('mondhygienist.dashboard') }}">
                         ← Terug naar agenda
                     </a>
-                    <button class="agenda-action afspraak-afronden-btn" type="button">
-                        <span aria-hidden="true">✓</span> Afspraak afronden
-                    </button>
                 </div>
             </section>
         </div>

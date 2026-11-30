@@ -11,10 +11,12 @@
         <a class="brand" href="{{ $home }}">SmilePro</a>
         <div class="topbar-actions">
             <label class="menu-toggle" for="zijmenu">Menu</label>
-            <form method="post" action="{{ route('logout') }}">
-                @csrf
-                <button class="button-ghost" type="submit">Uitloggen</button>
-            </form>
+            @unless ($databaseFout ?? false)
+                <form method="post" action="{{ route('logout') }}">
+                    @csrf
+                    <button class="button-ghost" type="submit">Uitloggen</button>
+                </form>
+            @endunless
         </div>
     </header>
     <input class="menu-state" id="zijmenu" type="checkbox">

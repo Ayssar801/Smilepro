@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Afspraak;
 use App\Models\Gebruiker;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class MondhygienistAfsprakenController extends Controller
@@ -17,28 +18,42 @@ class MondhygienistAfsprakenController extends Controller
         $gebruiker->loadMissing(['rol', 'medewerker']);
         abort_unless($gebruiker->rol?->Naam === 'Mondhygiënist' && $gebruiker->medewerker !== null, 403);
 
-        $gegevens = $request->validate([
-            'datum' => ['sometimes', 'required', 'date_format:Y-m-d'],
-        ], [
-            'datum.required' => 'Selecteer een datum.',
-            'datum.date_format' => 'Selecteer een geldige datum.',
-        ]);
-
-        $datum = $gegevens['datum'] ?? today()->toDateString();
         $afspraken = $gebruiker->medewerker
             ->afspraken()
             ->with('patient')
-            ->whereDate('Datum', $datum)
+            ->orderBy('Datum')
             ->orderBy('Tijd')
             ->get();
+        [$komende, $eerdere] = $this->groepeer($afspraken);
 
         return view('mondhygienist.dashboard', [
             'naam' => $gebruiker->weergavenaam(),
-            'datum' => $datum,
-            'datumWeergave' => Carbon::parse($datum)
+            'datumWeergave' => ucfirst(today()
                 ->locale((string) config('app.locale'))
-                ->translatedFormat('l j F Y'),
-            'afspraken' => $afspraken,
+                ->translatedFormat('l j F Y')),
+            'komende' => $komende,
+            'eerdere' => $eerdere,
         ]);
+    }
+
+    /**
+     * @param  Collection<int, Afspraak>  $afspraken
+     * @return array{0: Collection<string, Collection<int, Afspraak>>, 1: Collection<string, Collection<int, Afspraak>>}
+     */
+    private function groepeer(Collection $afspraken): array
+    {
+        $vandaag = today()->toDateString();
+        $komende = $afspraken
+            ->filter(fn (Afspraak $afspraak): bool => $afspraak->Datum->toDateString() >= $vandaag)
+            ->groupBy(fn (Afspraak $afspraak): string => $afspraak->Datum->toDateString())
+            ->sortKeys()
+            ->map(fn (Collection $dag): Collection => $dag->sortBy('Tijd')->values());
+        $eerdere = $afspraken
+            ->filter(fn (Afspraak $afspraak): bool => $afspraak->Datum->toDateString() < $vandaag)
+            ->groupBy(fn (Afspraak $afspraak): string => $afspraak->Datum->toDateString())
+            ->sortKeysDesc()
+            ->map(fn (Collection $dag): Collection => $dag->sortBy('Tijd')->values());
+
+        return [$komende, $eerdere];
     }
 }

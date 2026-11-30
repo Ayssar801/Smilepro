@@ -20,6 +20,7 @@ class PatientZoekenController extends Controller
         $zoekterm = trim((string) $request->query('zoekterm', ''));
         $zoektype = $request->query('zoektype', 'naam') === 'patientnummer' ? 'patientnummer' : 'naam';
         $gezocht = $request->exists('zoekterm');
+        $overzicht = false;
         $patienten = collect();
         $melding = null;
 
@@ -31,12 +32,16 @@ class PatientZoekenController extends Controller
             if ($patienten->isEmpty()) {
                 $melding = 'Geen patiënt gevonden. Er worden geen patiëntgegevens getoond.';
             }
+        } else {
+            $patienten = $this->overzicht();
+            $overzicht = true;
         }
 
         return view('patienten.zoeken', [
             'zoekterm' => $zoekterm,
             'zoektype' => $zoektype,
             'gezocht' => $gezocht,
+            'overzicht' => $overzicht,
             'patienten' => $patienten,
             'melding' => $melding,
         ]);
@@ -49,6 +54,19 @@ class PatientZoekenController extends Controller
 
         $gebruiker->load('rol');
         abort_unless($gebruiker->rol?->Naam === 'Assistent', 403);
+    }
+
+    /**
+     * @return Collection<int, Patient>
+     */
+    private function overzicht(): Collection
+    {
+        return Patient::query()
+            ->where('IsActief', true)
+            ->orderBy('Achternaam')
+            ->orderBy('Voornaam')
+            ->limit(5)
+            ->get();
     }
 
     /**
