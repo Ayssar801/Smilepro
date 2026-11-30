@@ -68,7 +68,9 @@ class InloggenTest extends TestCase
         $this->get(route('patient.dashboard'))
             ->assertOk()
             ->assertSee('Welkom, Jan Jansen')
-            ->assertSee('Je bent ingelogd als patiënt.');
+            ->assertSee('Je bent ingelogd als patiënt.')
+            ->assertSee('Afspraak inplannen')
+            ->assertSee('href="'.route('afspraken.inplannen').'"', false);
     }
 
     public function test_beheerder_komt_bij_de_medewerkers(): void

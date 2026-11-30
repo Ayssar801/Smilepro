@@ -59,6 +59,8 @@ body {
 
 .card-wide { width: min(100%, 640px); }
 
+.card-schedule { width: min(100%, 880px); }
+
 h1 {
     margin: 0;
     font-size: 1.7rem;
@@ -119,6 +121,12 @@ input:focus {
     border-radius: 10px;
 }
 
+a.button {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+}
+
 .button:hover { background: var(--teal-dark); }
 
 .button-ghost {
@@ -146,6 +154,39 @@ input:focus {
     background: var(--danger-bg);
     border: 1px solid var(--danger-line);
     border-radius: 10px;
+}
+
+.afspraak-keuze,
+.bevestigd {
+    margin: 4px 0 20px;
+    padding: 16px 18px;
+    border-radius: 12px;
+}
+
+.afspraak-keuze {
+    background: #f0fdfa;
+    border: 1px solid var(--teal);
+}
+
+.bevestigd {
+    color: #14532d;
+    background: #ecfdf3;
+    border: 1px solid #86efac;
+}
+
+.afspraak-keuze h2,
+.bevestigd h2 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+}
+
+.afspraak-keuze p,
+.bevestigd p {
+    margin: 0 0 6px;
+}
+
+.afspraak-keuze .button {
+    margin-top: 12px;
 }
 
 .fine-print {
@@ -239,6 +280,67 @@ input:focus {
     color: var(--teal-dark);
     font-weight: 700;
     text-decoration: none;
+}
+
+.card > .profile-back {
+    display: inline-block;
+    margin-bottom: 16px;
+}
+
+.beschikbaarheid {
+    display: grid;
+    gap: 18px;
+    margin-top: 8px;
+}
+
+.beschikbaarheid-dag {
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+}
+
+.beschikbaarheid-dag h2 {
+    margin: 12px 0 10px;
+    font-size: 1.05rem;
+}
+
+.beschikbaarheid-persoon h3 {
+    margin: 0 0 8px;
+    font-size: 0.95rem;
+}
+
+.beschikbaarheid-persoon + .beschikbaarheid-persoon {
+    margin-top: 14px;
+}
+
+.tijdsloten {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tijdslot {
+    display: inline-flex;
+    padding: 8px 12px;
+    color: var(--teal-dark);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tijdslot:hover,
+.tijdslot:focus {
+    background: #f0fdfa;
+    border-color: var(--teal);
+}
+
+.tijdslot.is-selected {
+    color: #fff;
+    background: var(--teal);
+    border-color: var(--teal);
 }
 
 .profile-back:hover { text-decoration: underline; }
@@ -914,11 +1016,6 @@ a.agenda-nav-item:hover,
 
 .afspraak-dossier-link:hover { background: #e6f4f1; }
 
-.afspraak-autosave {
-    color: #8491a3;
-    font-size: 0.64rem;
-}
-
 .afspraak-notities-body {
     margin-top: 12px;
     padding: 12px;
@@ -957,11 +1054,6 @@ a.agenda-nav-item:hover,
 .afspraak-back-link:hover {
     color: var(--teal);
     border-color: var(--teal);
-}
-
-.afspraak-afronden-btn {
-    cursor: pointer;
-    font-family: inherit;
 }
 
 .afspraak-popup-backdrop {

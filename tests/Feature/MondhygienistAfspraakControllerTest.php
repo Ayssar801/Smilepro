@@ -62,7 +62,9 @@ class MondhygienistAfspraakControllerTest extends TestCase
             ->assertSee('Thomas de Vries')
             ->assertSee('+31 6 1234 5678')
             ->assertSee('t.devries@gmail.com')
-            ->assertSee('Geen allergieën bekend.');
+            ->assertSee('Geen allergieën bekend.')
+            ->assertDontSee('Afspraak afronden')
+            ->assertDontSee('Automatisch opgeslagen');
     }
 
     public function test_lege_afspraaklijst_is_geen_laadfout(): void

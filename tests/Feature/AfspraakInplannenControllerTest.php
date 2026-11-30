@@ -24,15 +24,26 @@ class AfspraakInplannenControllerTest extends TestCase
         $this->actingAs($patient)->get(route('afspraken.inplannen'))
             ->assertOk()
             ->assertSee('Controle')
-            ->assertSee('Gebitsreiniging');
+            ->assertSee('Gebitsreiniging')
+            ->assertSee('Terug naar dashboard')
+            ->assertSee('href="'.route('patient.dashboard').'"', false)
+            ->assertDontSee('name="datum"', false);
 
-        $this->get(route('afspraken.inplannen', ['behandeling' => 'Controle', 'datum' => '2026-11-30']))
+        $tandarts = $gegevens['medewerker_id'];
+        $slot = fn (string $datum, string $tijd): string => route('afspraken.inplannen', [
+            'behandeling' => 'Controle',
+            'slot' => $datum.'|'.$tandarts.'|'.$tijd,
+        ]);
+
+        $this->get(route('afspraken.inplannen', ['behandeling' => 'Controle']))
             ->assertOk()
             ->assertSee('Sara Veldman')
             ->assertDontSee('Omar Hassan')
-            ->assertSee('value="10:00"', false)
-            ->assertDontSee('value="09:00"', false)
-            ->assertDontSee('value="09:30"', false);
+            ->assertSee('datetime="2026-11-27"', false)
+            ->assertSee('datetime="2026-11-30"', false)
+            ->assertSee($slot('2026-11-30', '10:00'))
+            ->assertDontSee($slot('2026-11-30', '09:00'))
+            ->assertDontSee($slot('2026-11-30', '09:30'));
     }
 
     public function test_patient_boekt_een_gebitsreiniging_voor_zichzelf(): void
@@ -40,17 +51,32 @@ class AfspraakInplannenControllerTest extends TestCase
         $this->agendaVoorbereiden();
         $patient = $this->gebruiker('jan.jansen@example.nl');
         $gegevens = $this->keuze('Gebitsreiniging');
-        $url = route('afspraken.inplannen', ['behandeling' => 'Gebitsreiniging', 'datum' => '2026-11-30']);
+        $url = route('afspraken.inplannen', ['behandeling' => 'Gebitsreiniging']);
 
         $this->actingAs($patient)->get($url)
             ->assertOk()
             ->assertSee('Lina de Groot')
             ->assertDontSee('Sara Veldman')
-            ->assertDontSee('Tess Mulder');
+            ->assertDontSee('Tess Mulder')
+            ->assertDontSee('Afspraak bevestigen');
 
-        $this->from($url)->post(route('afspraken.opslaan'), $gegevens + ['patientnummer' => 'P-10302'])
+        $keuze = route('afspraken.inplannen', [
+            'behandeling' => 'Gebitsreiniging',
+            'slot' => '2026-11-30|'.$gegevens['medewerker_id'].'|09:00',
+        ]);
+        $aantal = Afspraak::query()->count();
+
+        $this->get($keuze)
+            ->assertOk()
+            ->assertSee('Afspraak bevestigen')
+            ->assertSee('Lina de Groot')
+            ->assertSee('09:00')
+            ->assertDontSee('Afspraak bevestigd');
+        $this->assertDatabaseCount('Afspraak', $aantal);
+
+        $this->from($keuze)->post(route('afspraken.opslaan'), $gegevens + ['patientnummer' => 'P-10302'])
             ->assertRedirect($url)
-            ->assertSessionHas('status', 'Afspraak ingepland voor 2026-11-30 om 09:00.');
+            ->assertSessionHas('bevestigd');
 
         $this->assertDatabaseHas('Afspraak', [
             'PatientId' => $patient->patient->Id,
@@ -58,22 +84,32 @@ class AfspraakInplannenControllerTest extends TestCase
             'Tijd' => '09:00:00',
             'Behandeling' => 'Gebitsreiniging',
         ]);
-        $this->get($url)->assertSee('Afspraak ingepland voor 2026-11-30 om 09:00.');
+        $this->get($url)
+            ->assertSee('Afspraak bevestigd')
+            ->assertSee('Je gebitsreiniging bij Lina de Groot is ingepland.')
+            ->assertSee('09:00');
     }
 
     public function test_assistent_boekt_een_controle_voor_een_patient(): void
     {
         $this->agendaVoorbereiden();
         $gegevens = $this->keuze();
-        $url = route('afspraken.inplannen', ['behandeling' => 'Controle', 'datum' => '2026-11-30']);
+        $url = route('afspraken.inplannen', ['behandeling' => 'Controle']);
 
-        $this->actingAs($this->gebruiker('assistent@smilepro.nl'))->get($url)
+        $keuze = route('afspraken.inplannen', [
+            'behandeling' => 'Controle',
+            'slot' => '2026-11-30|'.$gegevens['medewerker_id'].'|09:00',
+        ]);
+
+        $this->actingAs($this->gebruiker('assistent@smilepro.nl'))->get($keuze)
             ->assertOk()
-            ->assertSee('Patiëntnummer');
+            ->assertSee('Patiëntnummer')
+            ->assertSee('Afspraak bevestigen')
+            ->assertDontSee('Terug naar dashboard');
 
         $this->from($url)->post(route('afspraken.opslaan'), $gegevens + ['patientnummer' => 'P-10302'])
             ->assertRedirect($url)
-            ->assertSessionHas('status', 'Afspraak ingepland voor 2026-11-30 om 09:00.');
+            ->assertSessionHas('bevestigd');
 
         $this->assertDatabaseHas('Afspraak', [
             'PatientId' => $this->gebruiker('eva.devries@example.nl')->patient->Id,
@@ -81,6 +117,9 @@ class AfspraakInplannenControllerTest extends TestCase
             'Tijd' => '09:00:00',
             'Behandeling' => 'Controle',
         ]);
+        $this->get($url)
+            ->assertSee('Afspraak bevestigd')
+            ->assertSee('Je controle bij Sara Veldman is ingepland.');
     }
 
     public function test_assistent_krijgt_foutmeldingen_bij_ongeldige_invoer(): void
@@ -142,7 +181,7 @@ class AfspraakInplannenControllerTest extends TestCase
             ->assertServiceUnavailable()
             ->assertSee('Database niet gekoppeld')
             ->assertSee('De pagina Afspraak inplannen kan niet worden geladen omdat de database niet is gekoppeld.')
-            ->assertDontSee('Bekijk beschikbaarheid');
+            ->assertDontSee('Toon beschikbaarheid');
     }
 
     public function test_patient_kan_geen_reiniging_bij_een_tandarts_boeken(): void
@@ -163,11 +202,15 @@ class AfspraakInplannenControllerTest extends TestCase
     {
         $this->agendaVoorbereiden();
         $gegevens = $this->keuze();
-        $url = route('afspraken.inplannen', ['behandeling' => 'Controle', 'datum' => '2026-11-30']);
+        $url = route('afspraken.inplannen', ['behandeling' => 'Controle']);
+        $slot = route('afspraken.inplannen', [
+            'behandeling' => 'Controle',
+            'slot' => '2026-11-30|'.$gegevens['medewerker_id'].'|09:00',
+        ]);
 
         $this->actingAs($this->gebruiker('jan.jansen@example.nl'))->get($url)
             ->assertOk()
-            ->assertSee('value="09:00"', false);
+            ->assertSee($slot);
 
         $bestaand = $this->bestaandeAfspraak($gegevens, '09:00:00');
         $aantal = Afspraak::query()->count();
@@ -188,9 +231,10 @@ class AfspraakInplannenControllerTest extends TestCase
         $aantal = Afspraak::query()->count();
 
         $this->actingAs($this->gebruiker('jan.jansen@example.nl'))
-            ->get(route('afspraken.inplannen', ['behandeling' => 'Controle', 'datum' => '2026-12-05']))
+            ->get(route('afspraken.inplannen', ['behandeling' => 'Controle']))
             ->assertOk()
-            ->assertSee('Geen vrije tijden op deze datum.');
+            ->assertDontSee('datetime="2026-12-05"', false)
+            ->assertSee('datetime="2026-11-30"', false);
 
         $this->post(route('afspraken.opslaan'), $gegevens)->assertSessionHasErrors('tijd');
 

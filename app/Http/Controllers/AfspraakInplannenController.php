@@ -7,6 +7,7 @@ use App\Models\Gebruiker;
 use App\Models\Medewerker;
 use App\Models\Patient;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -27,40 +28,42 @@ class AfspraakInplannenController extends Controller
 
     private const SLOTMINUTEN = 30;
 
+    private const OVERZICHT_WERKDAGEN = 10;
+
     public function create(Request $request): View|RedirectResponse
     {
         $gebruiker = $this->boekendeGebruiker($request);
         $assistent = $gebruiker->rol->Naam === 'Assistent';
-        $vandaag = today(self::PRAKTIJKTIJDZONE)->toDateString();
-        $behandelaren = [];
         $behandeling = null;
-        $datum = $vandaag;
+        $dagen = [];
+        $heeftBehandelaar = false;
 
-        if ($request->hasAny(['behandeling', 'datum'])) {
-            $validator = Validator::make($request->query(), $this->keuzeregels(), $this->keuzemeldingen());
+        if ($request->filled('behandeling')) {
+            $validator = Validator::make($request->query(), [
+                'behandeling' => ['required', 'string', Rule::in(array_keys(self::BEHANDELAARS))],
+            ], $this->keuzemeldingen());
 
             if ($validator->fails()) {
                 return redirect()->route('afspraken.inplannen')->withErrors($validator);
             }
 
-            ['behandeling' => $behandeling, 'datum' => $datum] = $validator->validated();
+            $behandeling = $validator->validated()['behandeling'];
+            $behandelaren = $this->behandelaren($behandeling)->orderBy('Achternaam')->orderBy('Voornaam')->get();
+            $heeftBehandelaar = $behandelaren->isNotEmpty();
             $patientId = $assistent ? null : $gebruiker->patient->Id;
-
-            foreach ($this->behandelaren($behandeling)->orderBy('Achternaam')->orderBy('Voornaam')->get() as $medewerker) {
-                $behandelaren[] = [
-                    'medewerker' => $medewerker,
-                    'tijden' => $this->vrijeTijden($datum, $medewerker->Id, $patientId),
-                ];
-            }
+            $dagen = $this->beschikbareDagen($behandelaren, $patientId, today(self::PRAKTIJKTIJDZONE));
         }
+
+        $gekozen = $this->gekozenSlot($dagen, $request->string('slot')->toString());
 
         return view('afspraak-inplannen', [
             'assistent' => $assistent,
             'afspraaktypen' => array_keys(self::BEHANDELAARS),
             'behandeling' => $behandeling,
-            'datum' => $datum,
-            'vandaag' => $vandaag,
-            'behandelaren' => $behandelaren,
+            'dagen' => $dagen,
+            'heeftBehandelaar' => $heeftBehandelaar,
+            'gekozen' => $gekozen,
+            'slotOnbekend' => $request->filled('slot') && $gekozen === null && $behandeling !== null,
         ]);
     }
 
@@ -77,15 +80,25 @@ class AfspraakInplannenController extends Controller
             $regels['patientnummer'] = ['required', 'string', 'regex:/^P-[0-9]{5}$/D'];
         }
 
+        if ($request->filled('slot')) {
+            $delen = explode('|', (string) $request->string('slot'), 3);
+            $request->merge([
+                'datum' => $delen[0] ?? '',
+                'medewerker_id' => $delen[1] ?? '',
+                'tijd' => $delen[2] ?? '',
+            ]);
+        }
+
         $gegevens = $request->validate($regels, $this->keuzemeldingen() + [
             'medewerker_id.*' => 'Kies een geldige behandelaar.',
             'tijd.*' => 'Kies een geldig tijdstip.',
             'patientnummer.*' => 'Vul een patiëntnummer in zoals P-10248.',
         ]);
-        $keuze = ['behandeling' => $gegevens['behandeling'], 'datum' => $gegevens['datum']];
+        $keuze = ['behandeling' => $gegevens['behandeling']];
+        $bevestiging = null;
 
         try {
-            DB::transaction(function () use ($gegevens, $assistent, $gebruiker): void {
+            DB::transaction(function () use ($gegevens, $assistent, $gebruiker, &$bevestiging): void {
                 $patienten = Patient::query()->where('IsActief', true);
                 $patient = $assistent
                     ? $patienten->where('Patientnummer', $gegevens['patientnummer'])->lockForUpdate()->first()
@@ -110,19 +123,23 @@ class AfspraakInplannenController extends Controller
                     throw ValidationException::withMessages(['tijd' => 'Dit tijdstip is niet (meer) beschikbaar. Kies een ander tijdstip.']);
                 }
 
-                $medewerker->afspraken()->create([
+                $afspraak = $medewerker->afspraken()->create([
                     'PatientId' => $patient->Id,
                     'Datum' => $gegevens['datum'],
                     'Tijd' => $gegevens['tijd'].':00',
                     'Behandeling' => $gegevens['behandeling'],
                 ]);
+                $bevestiging = [
+                    'behandeling' => $afspraak->Behandeling,
+                    'behandelaar' => $medewerker->volledigeNaam(),
+                    'wanneer' => ucfirst($afspraak->Datum->timezone(self::PRAKTIJKTIJDZONE)->locale((string) config('app.locale'))->translatedFormat('l j F Y')).' om '.$gegevens['tijd'],
+                ];
             }, attempts: 3);
         } catch (ValidationException $exception) {
             return redirect()->route('afspraken.inplannen', $keuze)->withErrors($exception->errors())->withInput();
         }
 
-        return redirect()->route('afspraken.inplannen', $keuze)
-            ->with('status', 'Afspraak ingepland voor '.$gegevens['datum'].' om '.$gegevens['tijd'].'.');
+        return redirect()->route('afspraken.inplannen', $keuze)->with('bevestigd', $bevestiging);
     }
 
     private function boekendeGebruiker(Request $request): Gebruiker
@@ -153,11 +170,109 @@ class AfspraakInplannenController extends Controller
             });
     }
 
+    /**
+     * @param  Collection<int, Medewerker>  $behandelaren
+     * @return list<array{datum: string, label: string, behandelaren: list<array{medewerker: Medewerker, tijden: list<string>}>}>
+     */
+    private function beschikbareDagen(Collection $behandelaren, ?int $patientId, Carbon $vanaf): array
+    {
+        if ($behandelaren->isEmpty()) {
+            return [];
+        }
+
+        $werkdagen = $this->werkdagen($vanaf, self::OVERZICHT_WERKDAGEN);
+        $afspraken = Afspraak::query()
+            ->whereBetween('Datum', [$werkdagen[0]->toDateString(), $werkdagen[array_key_last($werkdagen)]->toDateString()])
+            ->where(function (Builder $query) use ($behandelaren, $patientId): void {
+                $query->whereIn('MedewerkerId', $behandelaren->modelKeys());
+                if ($patientId !== null) {
+                    $query->orWhere('PatientId', $patientId);
+                }
+            })
+            ->get(['MedewerkerId', 'PatientId', 'Datum', 'Tijd']);
+
+        $dagen = [];
+
+        foreach ($werkdagen as $dag) {
+            $rij = [];
+
+            foreach ($behandelaren as $medewerker) {
+                $tijden = $this->openTijden($dag, $afspraken
+                    ->filter(fn (Afspraak $afspraak): bool => $afspraak->Datum->toDateString() === $dag->toDateString()
+                        && ((int) $afspraak->MedewerkerId === $medewerker->Id
+                            || ($patientId !== null && (int) $afspraak->PatientId === $patientId)))
+                    ->pluck('Tijd'));
+
+                if ($tijden !== []) {
+                    $rij[] = ['medewerker' => $medewerker, 'tijden' => $tijden];
+                }
+            }
+
+            if ($rij !== []) {
+                $dagen[] = [
+                    'datum' => $dag->toDateString(),
+                    'label' => ucfirst($dag->locale((string) config('app.locale'))->translatedFormat('l j F Y')),
+                    'behandelaren' => $rij,
+                ];
+            }
+        }
+
+        return $dagen;
+    }
+
+    /**
+     * @param  list<array{datum: string, label: string, behandelaren: list<array{medewerker: Medewerker, tijden: list<string>}>}>  $dagen
+     * @return array{slot: string, label: string, tijd: string, medewerker: Medewerker}|null
+     */
+    private function gekozenSlot(array $dagen, string $slot): ?array
+    {
+        if ($slot === '') {
+            return null;
+        }
+
+        foreach ($dagen as $dag) {
+            foreach ($dag['behandelaren'] as $rij) {
+                foreach ($rij['tijden'] as $tijd) {
+                    $waarde = $dag['datum'].'|'.$rij['medewerker']->Id.'|'.$tijd;
+
+                    if ($waarde === $slot) {
+                        return [
+                            'slot' => $waarde,
+                            'label' => $dag['label'],
+                            'tijd' => $tijd,
+                            'medewerker' => $rij['medewerker'],
+                        ];
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /** @return list<Carbon> */
+    private function werkdagen(Carbon $vanaf, int $aantal): array
+    {
+        $cursor = $vanaf->copy()->timezone(self::PRAKTIJKTIJDZONE)->startOfDay();
+        $dagen = [];
+
+        while (count($dagen) < $aantal) {
+            if (! $cursor->isWeekend()) {
+                $dagen[] = $cursor->copy();
+            }
+
+            $cursor->addDay();
+        }
+
+        return $dagen;
+    }
+
     /** @return list<string> */
     private function vrijeTijden(string $datum, int $medewerkerId, ?int $patientId, bool $vergrendelen = false): array
     {
-        $open = Carbon::parse($datum.' 09:00', self::PRAKTIJKTIJDZONE);
-        if ($open->isWeekend()) {
+        $dag = Carbon::parse($datum, self::PRAKTIJKTIJDZONE)->startOfDay();
+
+        if ($dag->isWeekend()) {
             return [];
         }
 
@@ -174,16 +289,27 @@ class AfspraakInplannenController extends Controller
             $afspraken->lockForUpdate();
         }
 
-        $geboekteTijden = $afspraken->pluck('Tijd')->map(
-            fn (string $tijd): Carbon => Carbon::parse($datum.' '.$tijd, self::PRAKTIJKTIJDZONE),
+        return $this->openTijden($dag, $afspraken->pluck('Tijd'));
+    }
+
+    /** @param  \Illuminate\Support\Collection<int, mixed>  $tijden
+     * @return list<string>
+     */
+    private function openTijden(Carbon $dag, \Illuminate\Support\Collection $tijden): array
+    {
+        $geboekteTijden = $tijden->map(
+            fn (mixed $tijd): Carbon => Carbon::parse($dag->toDateString().' '.$tijd, self::PRAKTIJKTIJDZONE),
         );
         $nu = now(self::PRAKTIJKTIJDZONE);
-        $sluiting = $open->copy()->setTime(17, 0);
+        $start = $dag->copy()->setTime(9, 0);
+        $sluiting = $dag->copy()->setTime(17, 0);
         $vrijeTijden = [];
 
-        for ($start = $open; $start < $sluiting; $start->addMinutes(self::SLOTMINUTEN)) {
+        for (; $start < $sluiting; $start->addMinutes(self::SLOTMINUTEN)) {
             $einde = $start->copy()->addMinutes(self::SLOTMINUTEN);
-            $overlap = $geboekteTijden->contains(fn (Carbon $geboekt): bool => $geboekt < $einde && $geboekt->copy()->addMinutes(self::SLOTMINUTEN) > $start);
+            $overlap = $geboekteTijden->contains(
+                fn (Carbon $geboekt): bool => $geboekt < $einde && $geboekt->copy()->addMinutes(self::SLOTMINUTEN) > $start,
+            );
 
             if ($start > $nu && ! $overlap) {
                 $vrijeTijden[] = $start->format('H:i');
