@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
+        // Alleen gewone pagina's krijgen de databasemelding. Een API-antwoord houdt de normale fout.
         $exceptions->render(function (Throwable $exception, Request $request) {
             if ($request->is('api/*') || $request->expectsJson() || ! DatabaseFout::van($exception)) {
                 return null;

@@ -75,6 +75,7 @@
                                     <h3>{{ $rij['medewerker']->volledigeNaam() }}</h3>
                                     <div class="tijdsloten">
                                         @foreach ($rij['tijden'] as $tijd)
+                                            {{-- datum|medewerkerId|tijd. Alleen een waarde die nog vrij is, opent de bevestiging. --}}
                                             @php($waarde = $dag['datum'].'|'.$rij['medewerker']->Id.'|'.$tijd)
                                             <a class="tijdslot {{ ($gekozen['slot'] ?? null) === $waarde ? 'is-selected' : '' }}"
                                                 href="{{ route('afspraken.inplannen', ['behandeling' => $behandeling, 'slot' => $waarde]) }}#bevestigen"

@@ -10,8 +10,13 @@ use InvalidArgumentException;
 use PDOException;
 use Throwable;
 
+/**
+ * Herkent een mislukte databaseverbinding en toont daarvoor een pagina.
+ * De sessie staat zelf in de database en wordt daarom losgekoppeld voordat die pagina wordt opgebouwd.
+ */
 class DatabaseFout
 {
+    /** Laravel wikkelt de oorspronkelijke fout in, dus de hele keten wordt bekeken. */
     public static function van(Throwable $exception): bool
     {
         $huidige = $exception;
@@ -27,6 +32,10 @@ class DatabaseFout
         return false;
     }
 
+    /**
+     * Een ontbrekende tabel komt ook als queryfout binnen en krijgt dezelfde pagina.
+     * Alleen deze InvalidArgumentException-teksten horen bij een lege of onbekende verbinding.
+     */
     private static function isVerbindingsfout(Throwable $exception): bool
     {
         if ($exception instanceof QueryException || $exception instanceof PDOException || $exception instanceof SQLiteDatabaseDoesNotExistException) {
@@ -44,6 +53,7 @@ class DatabaseFout
             || str_contains($melding, 'Database file at path [');
     }
 
+    /** De database-sessie wordt vervangen door een tijdelijke, anders faalt de foutpagina op dezelfde verbinding. */
     public static function antwoord(Request $request): Response
     {
         config(['session.driver' => 'array']);

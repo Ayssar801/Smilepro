@@ -17,6 +17,11 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+/**
+ * Plant een controle bij een tandarts of een gebitsreiniging bij een mondhygiënist.
+ * Een patiënt boekt voor zichzelf. Een assistent vult een patiëntnummer in.
+ * Vrije tijden zijn werkdagen van 09:00 tot 17:00, in blokken van 30 minuten, op de klok van Amsterdam.
+ */
 class AfspraakInplannenController extends Controller
 {
     private const BEHANDELAARS = [
@@ -80,6 +85,7 @@ class AfspraakInplannenController extends Controller
             $regels['patientnummer'] = ['required', 'string', 'regex:/^P-[0-9]{5}$/D'];
         }
 
+        // Het bevestigingsformulier stuurt één slot. Een post met losse velden blijft geldig.
         if ($request->filled('slot')) {
             $delen = explode('|', (string) $request->string('slot'), 3);
             $request->merge([
@@ -142,6 +148,9 @@ class AfspraakInplannenController extends Controller
         return redirect()->route('afspraken.inplannen', $keuze)->with('bevestigd', $bevestiging);
     }
 
+    /**
+     * Alleen een actieve patiënt of assistent mag boeken. De rol én het persoonsrecord moeten actief zijn.
+     */
     private function boekendeGebruiker(Request $request): Gebruiker
     {
         $gebruiker = $request->user();
@@ -171,6 +180,9 @@ class AfspraakInplannenController extends Controller
     }
 
     /**
+     * Dagen en behandelaren zonder vrij moment worden weggelaten.
+     * Een afspraak van de patiënt zelf blokkeert dat tijdstip bij elke behandelaar.
+     *
      * @param  Collection<int, Medewerker>  $behandelaren
      * @return list<array{datum: string, label: string, behandelaren: list<array{medewerker: Medewerker, tijden: list<string>}>}>
      */
@@ -221,6 +233,8 @@ class AfspraakInplannenController extends Controller
     }
 
     /**
+     * Een slot uit de url telt alleen als het nog in het vrije overzicht staat.
+     *
      * @param  list<array{datum: string, label: string, behandelaren: list<array{medewerker: Medewerker, tijden: list<string>}>}>  $dagen
      * @return array{slot: string, label: string, tijd: string, medewerker: Medewerker}|null
      */
@@ -250,7 +264,11 @@ class AfspraakInplannenController extends Controller
         return null;
     }
 
-    /** @return list<Carbon> */
+    /**
+     * Weekenddagen tellen niet mee, dus tien dagen zijn tien werkdagen.
+     *
+     * @return list<Carbon>
+     */
     private function werkdagen(Carbon $vanaf, int $aantal): array
     {
         $cursor = $vanaf->copy()->timezone(self::PRAKTIJKTIJDZONE)->startOfDay();
@@ -267,7 +285,11 @@ class AfspraakInplannenController extends Controller
         return $dagen;
     }
 
-    /** @return list<string> */
+    /**
+     * Tijdens het opslaan worden de bestaande rijen vergrendeld, zodat twee verzoeken hetzelfde moment niet allebei kunnen pakken.
+     *
+     * @return list<string>
+     */
     private function vrijeTijden(string $datum, int $medewerkerId, ?int $patientId, bool $vergrendelen = false): array
     {
         $dag = Carbon::parse($datum, self::PRAKTIJKTIJDZONE)->startOfDay();
@@ -292,7 +314,11 @@ class AfspraakInplannenController extends Controller
         return $this->openTijden($dag, $afspraken->pluck('Tijd'));
     }
 
-    /** @param  \Illuminate\Support\Collection<int, mixed>  $tijden
+    /**
+     * Een bezet blok van 30 minuten overlapt de buren: 09:15 blokkeert 09:00 en 09:30.
+     * Een tijdstip dat al begonnen is, wordt niet meer aangeboden.
+     *
+     * @param  \Illuminate\Support\Collection<int, mixed>  $tijden
      * @return list<string>
      */
     private function openTijden(Carbon $dag, \Illuminate\Support\Collection $tijden): array

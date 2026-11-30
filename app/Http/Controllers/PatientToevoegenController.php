@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+/**
+ * De assistent registreert een patiëntkaart. Er wordt nog geen inlogaccount aangemaakt.
+ */
 class PatientToevoegenController extends Controller
 {
     public function create(): View
@@ -53,9 +56,11 @@ class PatientToevoegenController extends Controller
         $voornaam = trim($gegevens['voornaam']);
         $achternaam = trim($gegevens['achternaam']);
         $email = strtolower($gegevens['emailadres']);
+        // Bewaar de postcode als 1234 AB, ongeacht spaties of hoofdletters in de invoer.
         $postcode = strtoupper(preg_replace('/\\s+/', '', $gegevens['postcode']) ?? '');
         $postcode = substr($postcode, 0, 4).' '.substr($postcode, 4);
 
+        // Dezelfde voornaam, achternaam en geboortedatum is dezelfde persoon.
         $alGeregistreerd = Patient::query()
             ->where('Voornaam', $voornaam)
             ->where('Achternaam', $achternaam)
@@ -98,6 +103,9 @@ class PatientToevoegenController extends Controller
         abort_unless($gebruiker->rol?->Naam === 'Assistent', 403);
     }
 
+    /**
+     * Het eerstvolgende vrije nummer vanaf P-10001. Nummers die al bestaan, worden overgeslagen.
+     */
     private function volgendPatientnummer(): string
     {
         $bezet = Patient::query()->pluck('Patientnummer')->flip();

@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+/**
+ * Zoekpagina van de assistent. Zonder zoekterm staan de eerste vijf actieve patiënten als overzicht.
+ * Een lege zoekterm toont een melding en geen persoonsgegevens.
+ */
 class PatientZoekenController extends Controller
 {
     public function index(Request $request): View
@@ -70,6 +74,9 @@ class PatientZoekenController extends Controller
     }
 
     /**
+     * % en _ in de zoekterm blijven letterlijk, anders wordt elk teken een jokerteken.
+     * De volledige naam wordt mee gezocht. SQLite heeft geen CONCAT.
+     *
      * @return Collection<int, Patient>
      */
     private function zoek(string $zoekterm, string $zoektype): Collection

@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
+/**
+ * Afspraakdetails van de ingelogde mondhygiënist.
+ */
 class MondhygienistAfspraakController extends Controller
 {
     public function index(Request $request): View
@@ -27,6 +30,9 @@ class MondhygienistAfspraakController extends Controller
         ]);
     }
 
+    /**
+     * Een afspraak van een andere behandelaar bestaat hier niet en geeft 404.
+     */
     public function show(Request $request, int $id): View|Response
     {
         $gebruiker = $this->mondhygienist($request);

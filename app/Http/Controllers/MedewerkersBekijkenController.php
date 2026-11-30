@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+/**
+ * Overzicht voor de beheerder. Een andere ingelogde rol krijgt een pagina zonder gegevens.
+ */
 class MedewerkersBekijkenController extends Controller
 {
     public function index(Request $request): View
@@ -28,6 +31,7 @@ class MedewerkersBekijkenController extends Controller
         $naam = trim((string) $request->query('naam', ''));
         $rol = (string) $request->query('rol', 'alle');
 
+        // Een rol die niet bestaat, wordt genegeerd zodat de filter niet leegvalt.
         if ($rol !== 'alle' && ! $rollen->contains($rol)) {
             $rol = 'alle';
         }
@@ -41,6 +45,8 @@ class MedewerkersBekijkenController extends Controller
     }
 
     /**
+     * % en _ in de naam blijven letterlijk. De volledige naam wordt mee gezocht; SQLite heeft geen CONCAT.
+     *
      * @return Collection<int, Medewerker>
      */
     private function medewerkers(string $naam, string $rol): Collection

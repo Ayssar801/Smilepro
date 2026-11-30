@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Patiëntkaart. Patientnummer, zoals P-10248, is het nummer dat de assistent intoetst.
+ * GebruikerId hoort bij een inlogaccount en ontbreekt bij een kaart zonder account.
+ */
 #[Fillable([
     'GebruikerId',
     'Patientnummer',

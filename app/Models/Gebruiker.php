@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
+/**
+ * Account waarmee wordt ingelogd. Het wachtwoord staat in Wachtwoord en de sleutel is Id, niet de Laravel-standaard.
+ */
 #[Fillable(['RolId', 'Emailadres', 'Wachtwoord', 'IsActief', 'Opmerking'])]
 #[Hidden(['Wachtwoord'])]
 class Gebruiker extends Authenticatable
@@ -53,6 +56,7 @@ class Gebruiker extends Authenticatable
         return $this->hasOne(Patient::class, 'GebruikerId', 'Id');
     }
 
+    /** Onbekende rollen komen op de patiëntenpagina van de assistent uit. */
     public function startroute(): string
     {
         return match ($this->rol?->Naam) {

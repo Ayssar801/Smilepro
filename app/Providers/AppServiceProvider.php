@@ -18,7 +18,8 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap any application services.
+     * Zet rol en startlink in de layout. Bij een databasefout wordt de database niet opnieuw geraadpleegd,
+     * anders kan de foutpagina zelf niet worden opgebouwd.
      */
     public function boot(): void
     {

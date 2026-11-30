@@ -7,6 +7,9 @@ use App\Models\Patient;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+/**
+ * Toont de kaart van een actieve patiënt. Een onbekend of inactief nummer levert geen persoonsgegevens.
+ */
 class PatientBekijkenController extends Controller
 {
     public function show(string $patientnummer): View

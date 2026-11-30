@@ -7,6 +7,10 @@ use App\Models\Medewerker;
 use App\Models\Patient;
 use Illuminate\Database\Seeder;
 
+/**
+ * Voorbeeldafspraken van vandaag voor de agenda, plus oudere afspraken in het dossier van één patiënt.
+ * Deze patiënten hebben geen inlogaccount.
+ */
 class MondhygienistAgendaSeeder extends Seeder
 {
     public function run(): void
