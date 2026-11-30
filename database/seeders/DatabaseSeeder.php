@@ -8,6 +8,9 @@ use App\Models\Patient;
 use App\Models\Rol;
 use Illuminate\Database\Seeder;
 
+/**
+ * Vult rollen, medewerkers en patiënten. Actieve en inactieve accounts delen hetzelfde demowachtwoord.
+ */
 class DatabaseSeeder extends Seeder
 {
     public const WACHTWOORD = 'password';
