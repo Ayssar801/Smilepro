@@ -10,6 +10,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Zoekpagina van de assistent. Zonder zoekterm staan de eerste vijf actieve patiënten als overzicht.
@@ -17,7 +19,16 @@ use Illuminate\View\View;
  */
 class PatientZoekenController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
+    {
+        try {
+            return $this->zoekpagina($request);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
+    }
+
+    private function zoekpagina(Request $request): View
     {
         $this->controleerAssistent();
 

@@ -7,27 +7,32 @@ use App\Models\Gebruiker;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Afspraakdetails van de ingelogde mondhygiënist.
  */
 class MondhygienistAfspraakController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
-        $gebruiker = $this->mondhygienist($request);
-        $afspraken = $gebruiker->medewerker
-            ->afspraken()
-            ->with('patient')
-            ->orderBy('Datum')
-            ->orderBy('Tijd')
-            ->get();
+        try {
+            $gebruiker = $this->mondhygienist($request);
+            $afspraken = $gebruiker->medewerker
+                ->afspraken()
+                ->with('patient')
+                ->orderBy('Datum')
+                ->orderBy('Tijd')
+                ->get();
 
-        return view('mondhygienist.afspraken.index', [
-            'naam' => $gebruiker->weergavenaam(),
-            'datumWeergave' => $this->datumWeergave(),
-            'afspraken' => $afspraken,
-        ]);
+            return view('mondhygienist.afspraken.index', [
+                'naam' => $gebruiker->weergavenaam(),
+                'datumWeergave' => $this->datumWeergave(),
+                'afspraken' => $afspraken,
+            ]);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
     }
 
     /**
@@ -35,27 +40,31 @@ class MondhygienistAfspraakController extends Controller
      */
     public function show(Request $request, int $id): View|Response
     {
-        $gebruiker = $this->mondhygienist($request);
+        try {
+            $gebruiker = $this->mondhygienist($request);
 
-        $afspraak = Afspraak::query()
-            ->with(['patient', 'medewerker'])
-            ->whereHas('medewerker', function ($query) use ($gebruiker): void {
-                $query->where('GebruikerId', $gebruiker->Id);
-            })
-            ->find($id);
+            $afspraak = Afspraak::query()
+                ->with(['patient', 'medewerker'])
+                ->whereHas('medewerker', function ($query) use ($gebruiker): void {
+                    $query->where('GebruikerId', $gebruiker->Id);
+                })
+                ->find($id);
 
-        if ($afspraak === null) {
-            return response()->view('mondhygienist.afspraken.ontbreekt', [
+            if ($afspraak === null) {
+                return response()->view('mondhygienist.afspraken.ontbreekt', [
+                    'naam' => $gebruiker->weergavenaam(),
+                    'datumWeergave' => $this->datumWeergave(),
+                ], 404);
+            }
+
+            return view('mondhygienist.afspraken.bekijken', [
                 'naam' => $gebruiker->weergavenaam(),
                 'datumWeergave' => $this->datumWeergave(),
-            ], 404);
+                'afspraak' => $afspraak,
+            ]);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
         }
-
-        return view('mondhygienist.afspraken.bekijken', [
-            'naam' => $gebruiker->weergavenaam(),
-            'datumWeergave' => $this->datumWeergave(),
-            'afspraak' => $afspraak,
-        ]);
     }
 
     private function mondhygienist(Request $request): Gebruiker

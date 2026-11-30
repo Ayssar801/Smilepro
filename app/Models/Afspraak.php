@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\VangtDatabasefout;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['PatientId', 'MedewerkerId', 'Datum', 'Tijd', 'Behandeling'])]
 class Afspraak extends Model
 {
+    use VangtDatabasefout;
+
     public const CREATED_AT = 'DatumAangemaakt';
 
     public const UPDATED_AT = 'DatumGewijzigd';
@@ -30,11 +33,11 @@ class Afspraak extends Model
 
     public function patient(): BelongsTo
     {
-        return $this->belongsTo(Patient::class, 'PatientId', 'Id');
+        return $this->vang(fn (): BelongsTo => $this->belongsTo(Patient::class, 'PatientId', 'Id'));
     }
 
     public function medewerker(): BelongsTo
     {
-        return $this->belongsTo(Medewerker::class, 'MedewerkerId', 'Id');
+        return $this->vang(fn (): BelongsTo => $this->belongsTo(Medewerker::class, 'MedewerkerId', 'Id'));
     }
 }

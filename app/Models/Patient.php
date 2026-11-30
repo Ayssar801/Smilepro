@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\VangtDatabasefout;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -27,6 +28,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Patient extends Model
 {
+    use VangtDatabasefout;
+
     public const CREATED_AT = 'DatumAangemaakt';
 
     public const UPDATED_AT = 'DatumGewijzigd';
@@ -45,16 +48,16 @@ class Patient extends Model
 
     public function volledigeNaam(): string
     {
-        return trim($this->Voornaam.' '.$this->Achternaam);
+        return $this->vang(fn (): string => trim($this->Voornaam.' '.$this->Achternaam));
     }
 
     public function afspraken(): HasMany
     {
-        return $this->hasMany(Afspraak::class, 'PatientId', 'Id');
+        return $this->vang(fn (): HasMany => $this->hasMany(Afspraak::class, 'PatientId', 'Id'));
     }
 
     public function adres(): string
     {
-        return trim($this->Straat.' '.$this->Huisnummer).', '.trim($this->Postcode.' '.$this->Woonplaats);
+        return $this->vang(fn (): string => trim($this->Straat.' '.$this->Huisnummer).', '.trim($this->Postcode.' '.$this->Woonplaats));
     }
 }

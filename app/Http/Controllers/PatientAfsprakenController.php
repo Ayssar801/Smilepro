@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Toont een patiënt alleen de eigen afspraken die nog moeten beginnen.
@@ -18,18 +20,22 @@ class PatientAfsprakenController extends Controller
 {
     private const PRAKTIJKTIJDZONE = 'Europe/Amsterdam';
 
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
-        $gebruiker = $request->user();
-        abort_unless($gebruiker instanceof Gebruiker, 403);
+        try {
+            $gebruiker = $request->user();
+            abort_unless($gebruiker instanceof Gebruiker, 403);
 
-        $gebruiker->loadMissing(['rol', 'patient']);
-        abort_unless($gebruiker->rol?->Naam === 'Patiënt' && $gebruiker->patient !== null, 403);
+            $gebruiker->loadMissing(['rol', 'patient']);
+            abort_unless($gebruiker->rol?->Naam === 'Patiënt' && $gebruiker->patient !== null, 403);
 
-        return view('patient.dashboard', [
-            'naam' => $gebruiker->weergavenaam(),
-            'afspraken' => $this->aankomend($gebruiker->patient, now(self::PRAKTIJKTIJDZONE)),
-        ]);
+            return view('patient.dashboard', [
+                'naam' => $gebruiker->weergavenaam(),
+                'afspraken' => $this->aankomend($gebruiker->patient, now(self::PRAKTIJKTIJDZONE)),
+            ]);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
     }
 
     /**

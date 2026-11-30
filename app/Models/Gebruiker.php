@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\VangtDatabasefout;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 #[Hidden(['Wachtwoord'])]
 class Gebruiker extends Authenticatable
 {
+    use VangtDatabasefout;
+
     public const CREATED_AT = 'DatumAangemaakt';
 
     public const UPDATED_AT = 'DatumGewijzigd';
@@ -43,39 +46,41 @@ class Gebruiker extends Authenticatable
 
     public function rol(): BelongsTo
     {
-        return $this->belongsTo(Rol::class, 'RolId', 'Id');
+        return $this->vang(fn (): BelongsTo => $this->belongsTo(Rol::class, 'RolId', 'Id'));
     }
 
     public function medewerker(): HasOne
     {
-        return $this->hasOne(Medewerker::class, 'GebruikerId', 'Id');
+        return $this->vang(fn (): HasOne => $this->hasOne(Medewerker::class, 'GebruikerId', 'Id'));
     }
 
     public function patient(): HasOne
     {
-        return $this->hasOne(Patient::class, 'GebruikerId', 'Id');
+        return $this->vang(fn (): HasOne => $this->hasOne(Patient::class, 'GebruikerId', 'Id'));
     }
 
     /** Onbekende rollen komen op de patiëntenpagina van de assistent uit. */
     public function startroute(): string
     {
-        return match ($this->rol?->Naam) {
+        return $this->vang(fn (): string => match ($this->rol?->Naam) {
             'Tandarts' => 'tandarts.dashboard',
             'Mondhygiënist' => 'mondhygienist.dashboard',
             'Beheerder' => 'beheerder.medewerkers',
             'Patiënt' => 'patient.dashboard',
             default => 'assistent.patienten',
-        };
+        });
     }
 
     public function weergavenaam(): string
     {
-        $persoon = $this->medewerker ?? $this->patient;
+        return $this->vang(function (): string {
+            $persoon = $this->medewerker ?? $this->patient;
 
-        if ($persoon === null) {
-            return $this->Emailadres;
-        }
+            if ($persoon === null) {
+                return $this->Emailadres;
+            }
 
-        return trim($persoon->Voornaam.' '.$persoon->Achternaam);
+            return trim($persoon->Voornaam.' '.$persoon->Achternaam);
+        });
     }
 }

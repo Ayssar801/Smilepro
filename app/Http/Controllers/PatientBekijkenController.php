@@ -6,26 +6,32 @@ use App\Models\Gebruiker;
 use App\Models\Patient;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Toont de kaart van een actieve patiënt. Een onbekend of inactief nummer levert geen persoonsgegevens.
  */
 class PatientBekijkenController extends Controller
 {
-    public function show(string $patientnummer): View
+    public function show(string $patientnummer): View|Response
     {
-        $this->controleerAssistent();
+        try {
+            $this->controleerAssistent();
 
-        $patient = Patient::query()
-            ->where('Patientnummer', $patientnummer)
-            ->where('IsActief', true)
-            ->first();
+            $patient = Patient::query()
+                ->where('Patientnummer', $patientnummer)
+                ->where('IsActief', true)
+                ->first();
 
-        if ($patient === null) {
-            return view('patienten.ontbreekt');
+            if ($patient === null) {
+                return view('patienten.ontbreekt');
+            }
+
+            return view('patienten.bekijken', ['patient' => $patient]);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout(request(), $exception);
         }
-
-        return view('patienten.bekijken', ['patient' => $patient]);
     }
 
     private function controleerAssistent(): void

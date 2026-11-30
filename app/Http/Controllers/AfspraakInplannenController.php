@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Plant een controle bij een tandarts of een gebitsreiniging bij een mondhygiënist.
@@ -35,7 +37,16 @@ class AfspraakInplannenController extends Controller
 
     private const OVERZICHT_WERKDAGEN = 10;
 
-    public function create(Request $request): View|RedirectResponse
+    public function create(Request $request): View|Response
+    {
+        try {
+            return $this->formulier($request);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
+    }
+
+    private function formulier(Request $request): View|RedirectResponse
     {
         $gebruiker = $this->boekendeGebruiker($request);
         $assistent = $gebruiker->rol->Naam === 'Assistent';
@@ -72,7 +83,16 @@ class AfspraakInplannenController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|Response
+    {
+        try {
+            return $this->boeken($request);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
+    }
+
+    private function boeken(Request $request): RedirectResponse
     {
         $gebruiker = $this->boekendeGebruiker($request);
         $assistent = $gebruiker->rol->Naam === 'Assistent';

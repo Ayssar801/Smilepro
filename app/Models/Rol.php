@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\VangtDatabasefout;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['Naam', 'IsActief', 'Opmerking'])]
 class Rol extends Model
 {
+    use VangtDatabasefout;
+
     public const CREATED_AT = 'DatumAangemaakt';
 
     public const UPDATED_AT = 'DatumGewijzigd';
@@ -29,6 +32,6 @@ class Rol extends Model
 
     public function gebruikers(): HasMany
     {
-        return $this->hasMany(Gebruiker::class, 'RolId', 'Id');
+        return $this->vang(fn (): HasMany => $this->hasMany(Gebruiker::class, 'RolId', 'Id'));
     }
 }

@@ -8,24 +8,39 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Logt een gebruiker in op e-mailadres en stuurt die naar de startpagina van de rol.
  */
 class InloggenController extends Controller
 {
-    public function create(): View|RedirectResponse
+    public function create(): View|Response
     {
-        $gebruiker = $this->huidigeGebruiker();
+        try {
+            $gebruiker = $this->huidigeGebruiker();
 
-        if ($gebruiker !== null) {
-            return redirect()->route($gebruiker->startroute());
+            if ($gebruiker !== null) {
+                return redirect()->route($gebruiker->startroute());
+            }
+
+            return view('inloggen');
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout(request(), $exception);
         }
-
-        return view('inloggen');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|Response
+    {
+        try {
+            return $this->inloggen($request);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
+    }
+
+    private function inloggen(Request $request): RedirectResponse
     {
         $gegevens = $request->validate([
             'emailadres' => ['required', 'email'],
@@ -56,23 +71,35 @@ class InloggenController extends Controller
         return redirect()->route($gebruiker->startroute());
     }
 
-    public function tandarts(): View
+    public function tandarts(): View|Response
     {
-        return $this->dashboard('Tandarts', 'tandarts.dashboard');
+        try {
+            return $this->dashboard('Tandarts', 'tandarts.dashboard');
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout(request(), $exception);
+        }
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): RedirectResponse|Response
     {
-        Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        try {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+            return redirect()->route('login');
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
     }
 
-    public function wachtwoordVergeten(): View
+    public function wachtwoordVergeten(): View|Response
     {
-        return view('wachtwoord-vergeten');
+        try {
+            return view('wachtwoord-vergeten');
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout(request(), $exception);
+        }
     }
 
     private function dashboard(string $rol, string $view): View

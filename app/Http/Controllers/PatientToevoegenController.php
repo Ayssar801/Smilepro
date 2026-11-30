@@ -9,20 +9,35 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * De assistent registreert een patiëntkaart. Er wordt nog geen inlogaccount aangemaakt.
  */
 class PatientToevoegenController extends Controller
 {
-    public function create(): View
+    public function create(): View|Response
     {
-        $this->controleerAssistent();
+        try {
+            $this->controleerAssistent();
 
-        return view('patienten.toevoegen');
+            return view('patienten.toevoegen');
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout(request(), $exception);
+        }
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|Response
+    {
+        try {
+            return $this->opslaan($request);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
+    }
+
+    private function opslaan(Request $request): RedirectResponse
     {
         $this->controleerAssistent();
 

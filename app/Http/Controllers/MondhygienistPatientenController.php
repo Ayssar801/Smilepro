@@ -8,56 +8,65 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * Patiëntenlijst en dossier voor de mondhygiënist.
  */
 class MondhygienistPatientenController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
-        $gebruiker = $this->mondhygienist($request);
+        try {
+            $gebruiker = $this->mondhygienist($request);
 
-        return view('mondhygienist.patienten.index', [
-            'naam' => $gebruiker->weergavenaam(),
-            'datumWeergave' => $this->datumWeergave(),
-            'patienten' => Patient::query()
-                ->where('IsActief', true)
-                ->orderBy('Achternaam')
-                ->orderBy('Voornaam')
-                ->get(),
-        ]);
+            return view('mondhygienist.patienten.index', [
+                'naam' => $gebruiker->weergavenaam(),
+                'datumWeergave' => $this->datumWeergave(),
+                'patienten' => Patient::query()
+                    ->where('IsActief', true)
+                    ->orderBy('Achternaam')
+                    ->orderBy('Voornaam')
+                    ->get(),
+            ]);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
     }
 
     public function show(Request $request, string $patientnummer): View|Response
     {
-        $gebruiker = $this->mondhygienist($request);
-        $patient = Patient::query()
-            ->where('Patientnummer', $patientnummer)
-            ->where('IsActief', true)
-            ->first();
+        try {
+            $gebruiker = $this->mondhygienist($request);
+            $patient = Patient::query()
+                ->where('Patientnummer', $patientnummer)
+                ->where('IsActief', true)
+                ->first();
 
-        if ($patient === null) {
-            return response()->view('mondhygienist.patienten.ontbreekt', [
+            if ($patient === null) {
+                return response()->view('mondhygienist.patienten.ontbreekt', [
+                    'naam' => $gebruiker->weergavenaam(),
+                    'datumWeergave' => $this->datumWeergave(),
+                ], 404);
+            }
+
+            // Het dossier toont alleen afspraken van voor vandaag.
+            $patient->load(['afspraken' => function (HasMany $query): void {
+                $query->with('medewerker')
+                    ->whereDate('Datum', '<', today())
+                    ->orderByDesc('Datum')
+                    ->orderByDesc('Tijd');
+            }]);
+
+            return view('mondhygienist.patienten.bekijken', [
                 'naam' => $gebruiker->weergavenaam(),
                 'datumWeergave' => $this->datumWeergave(),
-            ], 404);
+                'patient' => $patient,
+                'afspraken' => $patient->afspraken,
+            ]);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
         }
-
-        // Het dossier toont alleen afspraken van voor vandaag.
-        $patient->load(['afspraken' => function (HasMany $query): void {
-            $query->with('medewerker')
-                ->whereDate('Datum', '<', today())
-                ->orderByDesc('Datum')
-                ->orderByDesc('Tijd');
-        }]);
-
-        return view('mondhygienist.patienten.bekijken', [
-            'naam' => $gebruiker->weergavenaam(),
-            'datumWeergave' => $this->datumWeergave(),
-            'patient' => $patient,
-            'afspraken' => $patient->afspraken,
-        ]);
     }
 
     private function mondhygienist(Request $request): Gebruiker

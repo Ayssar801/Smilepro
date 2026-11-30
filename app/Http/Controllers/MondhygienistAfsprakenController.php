@@ -7,36 +7,42 @@ use App\Models\Gebruiker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Agenda van de ingelogde mondhygiënist, gegroepeerd per dag.
  */
 class MondhygienistAfsprakenController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
     {
-        $gebruiker = $request->user();
-        abort_unless($gebruiker instanceof Gebruiker, 403);
+        try {
+            $gebruiker = $request->user();
+            abort_unless($gebruiker instanceof Gebruiker, 403);
 
-        $gebruiker->loadMissing(['rol', 'medewerker']);
-        abort_unless($gebruiker->rol?->Naam === 'Mondhygiënist' && $gebruiker->medewerker !== null, 403);
+            $gebruiker->loadMissing(['rol', 'medewerker']);
+            abort_unless($gebruiker->rol?->Naam === 'Mondhygiënist' && $gebruiker->medewerker !== null, 403);
 
-        $afspraken = $gebruiker->medewerker
-            ->afspraken()
-            ->with('patient')
-            ->orderBy('Datum')
-            ->orderBy('Tijd')
-            ->get();
-        [$komende, $eerdere] = $this->groepeer($afspraken);
+            $afspraken = $gebruiker->medewerker
+                ->afspraken()
+                ->with('patient')
+                ->orderBy('Datum')
+                ->orderBy('Tijd')
+                ->get();
+            [$komende, $eerdere] = $this->groepeer($afspraken);
 
-        return view('mondhygienist.dashboard', [
-            'naam' => $gebruiker->weergavenaam(),
-            'datumWeergave' => ucfirst(today()
-                ->locale((string) config('app.locale'))
-                ->translatedFormat('l j F Y')),
-            'komende' => $komende,
-            'eerdere' => $eerdere,
-        ]);
+            return view('mondhygienist.dashboard', [
+                'naam' => $gebruiker->weergavenaam(),
+                'datumWeergave' => ucfirst(today()
+                    ->locale((string) config('app.locale'))
+                    ->translatedFormat('l j F Y')),
+                'komende' => $komende,
+                'eerdere' => $eerdere,
+            ]);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
     }
 
     /**

@@ -11,13 +11,24 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
 
 /**
  * Overzicht voor de beheerder. Een andere ingelogde rol krijgt een pagina zonder gegevens.
  */
 class MedewerkersBekijkenController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): View|Response
+    {
+        try {
+            return $this->overzicht($request);
+        } catch (Throwable $exception) {
+            return $this->vangDatabasefout($request, $exception);
+        }
+    }
+
+    private function overzicht(Request $request): View
     {
         $gebruiker = Auth::user();
         abort_unless($gebruiker instanceof Gebruiker, 403);
