@@ -60,4 +60,19 @@ class Patient extends Model
     {
         return $this->vang(fn (): string => trim($this->Straat.' '.$this->Huisnummer).', '.trim($this->Postcode.' '.$this->Woonplaats));
     }
+
+    /**
+     * Het eerstvolgende vrije nummer vanaf P-10001. Nummers die al bestaan, worden overgeslagen.
+     */
+    public static function volgendNummer(): string
+    {
+        $bezet = static::query()->pluck('Patientnummer')->flip();
+        $nummer = 10001;
+
+        while ($bezet->has(sprintf('P-%05d', $nummer))) {
+            $nummer++;
+        }
+
+        return sprintf('P-%05d', $nummer);
+    }
 }

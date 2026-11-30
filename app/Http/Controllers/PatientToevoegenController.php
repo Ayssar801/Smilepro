@@ -90,7 +90,7 @@ class PatientToevoegenController extends Controller
 
         $patient = DB::transaction(function () use ($gegevens, $voornaam, $achternaam, $email, $postcode): Patient {
             return Patient::query()->create([
-                'Patientnummer' => $this->volgendPatientnummer(),
+                'Patientnummer' => Patient::volgendNummer(),
                 'Voornaam' => $voornaam,
                 'Achternaam' => $achternaam,
                 'Geboortedatum' => $gegevens['geboortedatum'],
@@ -116,20 +116,5 @@ class PatientToevoegenController extends Controller
 
         $gebruiker->load('rol');
         abort_unless($gebruiker->rol?->Naam === 'Assistent', 403);
-    }
-
-    /**
-     * Het eerstvolgende vrije nummer vanaf P-10001. Nummers die al bestaan, worden overgeslagen.
-     */
-    private function volgendPatientnummer(): string
-    {
-        $bezet = Patient::query()->pluck('Patientnummer')->flip();
-        $nummer = 10001;
-
-        while ($bezet->has(sprintf('P-%05d', $nummer))) {
-            $nummer++;
-        }
-
-        return sprintf('P-%05d', $nummer);
     }
 }

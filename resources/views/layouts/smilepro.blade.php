@@ -11,7 +11,7 @@
         <a class="brand" href="{{ $home }}">SmilePro</a>
         @unless ($databaseFout ?? false)
             @auth
-                @unless (request()->routeIs('login', 'wachtwoord'))
+                @unless (request()->routeIs('login', 'wachtwoord', 'registreren'))
                     <form method="post" action="{{ route('logout') }}">
                         @csrf
                         <button class="button-ghost" type="submit">Uitloggen</button>

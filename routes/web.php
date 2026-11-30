@@ -9,6 +9,7 @@ use App\Http\Controllers\PatientAfsprakenController;
 use App\Http\Controllers\PatientBekijkenController;
 use App\Http\Controllers\PatientToevoegenController;
 use App\Http\Controllers\PatientZoekenController;
+use App\Http\Controllers\RegistrerenController;
 use Illuminate\Support\Facades\Route;
 
 // Een bezoeker zonder sessie komt op inloggen uit, ook vanaf de startpagina.
@@ -17,6 +18,8 @@ Route::redirect('/', '/inloggen');
 Route::get('/inloggen', [InloggenController::class, 'create'])->name('login');
 Route::post('/inloggen', [InloggenController::class, 'store'])->name('login.store');
 Route::get('/wachtwoord-vergeten', [InloggenController::class, 'wachtwoordVergeten'])->name('wachtwoord');
+Route::get('/registreren', [RegistrerenController::class, 'create'])->name('registreren');
+Route::post('/registreren', [RegistrerenController::class, 'store'])->name('registreren.opslaan');
 
 Route::middleware('auth')->group(function () {
     require __DIR__.'/afspraken.php';

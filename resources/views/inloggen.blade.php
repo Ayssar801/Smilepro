@@ -23,6 +23,9 @@
         </form>
 
         <p class="fine-print">
+            <a href="{{ route('registreren') }}">Nog geen account? Registreren</a>
+        </p>
+        <p class="fine-print">
             <a href="{{ route('wachtwoord') }}">Wachtwoord vergeten?</a>
         </p>
     </section>
