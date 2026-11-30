@@ -5,11 +5,13 @@ use App\Http\Controllers\MedewerkersBekijkenController;
 use App\Http\Controllers\MondhygienistAfspraakController;
 use App\Http\Controllers\MondhygienistAfsprakenController;
 use App\Http\Controllers\MondhygienistPatientenController;
+use App\Http\Controllers\PatientAfsprakenController;
 use App\Http\Controllers\PatientBekijkenController;
 use App\Http\Controllers\PatientToevoegenController;
 use App\Http\Controllers\PatientZoekenController;
 use Illuminate\Support\Facades\Route;
 
+// Een bezoeker zonder sessie komt op inloggen uit, ook vanaf de startpagina.
 Route::redirect('/', '/inloggen');
 
 Route::get('/inloggen', [InloggenController::class, 'create'])->name('login');
@@ -19,7 +21,11 @@ Route::get('/wachtwoord-vergeten', [InloggenController::class, 'wachtwoordVerget
 Route::middleware('auth')->group(function () {
     require __DIR__.'/afspraken.php';
     Route::post('/uitloggen', [InloggenController::class, 'destroy'])->name('logout');
+
+    // Tandarts: welkomstpagina. De agenda van de tandarts bestaat nog niet.
     Route::get('/tandarts', [InloggenController::class, 'tandarts'])->name('tandarts.dashboard');
+
+    // Mondhygiënist: agenda, patiënten en afspraakdetails.
     Route::get('/mondhygienist', [MondhygienistAfsprakenController::class, 'index'])->name('mondhygienist.dashboard');
     Route::get('/mondhygienist/patienten', [MondhygienistPatientenController::class, 'index'])->name('mondhygienist.patienten');
     Route::get('/mondhygienist/patienten/{patientnummer}', [MondhygienistPatientenController::class, 'show'])
@@ -30,8 +36,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/mondhygienist/afspraken/{id}', [MondhygienistAfspraakController::class, 'show'])
         ->where('id', '[0-9]+')
         ->name('mondhygienist.afspraak');
-    Route::get('/patient', [InloggenController::class, 'patient'])->name('patient.dashboard');
+    // Patiënt: eigen aankomende afspraken.
+    Route::get('/patient', [PatientAfsprakenController::class, 'index'])->name('patient.dashboard');
 
+    // Assistent: zoeken, toevoegen en bekijken.
     Route::get('/assistent/patienten', [PatientZoekenController::class, 'index'])->name('assistent.patienten');
     Route::get('/assistent/patienten/toevoegen', [PatientToevoegenController::class, 'create'])->name('assistent.toevoegen');
     Route::post('/assistent/patienten/toevoegen', [PatientToevoegenController::class, 'store'])->name('assistent.toevoegen.opslaan');
@@ -39,5 +47,6 @@ Route::middleware('auth')->group(function () {
         ->where('patientnummer', 'P-[0-9]{5}')
         ->name('assistent.patient');
 
+    // Beheerder: medewerkersoverzicht.
     Route::get('/beheerder/medewerkers', [MedewerkersBekijkenController::class, 'index'])->name('beheerder.medewerkers');
 });

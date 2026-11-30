@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
+/**
+ * Logt een gebruiker in op e-mailadres en stuurt die naar de startpagina van de rol.
+ */
 class InloggenController extends Controller
 {
     public function create(): View|RedirectResponse
@@ -42,6 +45,7 @@ class InloggenController extends Controller
             return $this->geweigerd($request, 'Het e-mailadres of wachtwoord is onjuist.');
         }
 
+        // Een juist wachtwoord is niet genoeg als het account of de rol uit staat.
         if (! $gebruiker->IsActief || ! $gebruiker->rol?->IsActief) {
             return $this->geweigerd($request, 'Dit account is inactief. Je hebt geen toegang.');
         }
@@ -55,11 +59,6 @@ class InloggenController extends Controller
     public function tandarts(): View
     {
         return $this->dashboard('Tandarts', 'tandarts.dashboard');
-    }
-
-    public function patient(): View
-    {
-        return $this->dashboard('Patiënt', 'patient.dashboard');
     }
 
     public function destroy(Request $request): RedirectResponse
