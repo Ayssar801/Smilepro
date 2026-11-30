@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * Datum en tijd zijn aparte kolommen. Tijd blijft tekst, zodat 09:00:00 als tijdstip vergeleken kan worden.
+ * Er is geen status: een afspraak is ingepland of niet.
+ */
 #[Fillable(['PatientId', 'MedewerkerId', 'Datum', 'Tijd', 'Behandeling'])]
 class Afspraak extends Model
 {

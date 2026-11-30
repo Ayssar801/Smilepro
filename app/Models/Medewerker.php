@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Persoonsgegevens van een medewerker. Elk record hoort bij precies één inlogaccount.
+ */
 #[Fillable(['GebruikerId', 'Voornaam', 'Achternaam', 'IsActief', 'Opmerking'])]
 class Medewerker extends Model
 {
