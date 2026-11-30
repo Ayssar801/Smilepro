@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Rolnaam waarop de toegang wordt gecontroleerd. Een inactieve rol blokkeert het inloggen.
+ */
 #[Fillable(['Naam', 'IsActief', 'Opmerking'])]
 class Rol extends Model
 {
