@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
+/**
+ * Patiëntenlijst en dossier voor de mondhygiënist.
+ */
 class MondhygienistPatientenController extends Controller
 {
     public function index(Request $request): View
@@ -41,6 +44,7 @@ class MondhygienistPatientenController extends Controller
             ], 404);
         }
 
+        // Het dossier toont alleen afspraken van voor vandaag.
         $patient->load(['afspraken' => function (HasMany $query): void {
             $query->with('medewerker')
                 ->whereDate('Datum', '<', today())

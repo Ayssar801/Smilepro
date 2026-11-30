@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
+/**
+ * Agenda van de ingelogde mondhygiënist, gegroepeerd per dag.
+ */
 class MondhygienistAfsprakenController extends Controller
 {
     public function index(Request $request): View
@@ -37,6 +40,9 @@ class MondhygienistAfsprakenController extends Controller
     }
 
     /**
+     * Vandaag hoort bij de komende dagen, ook als een tijdstip al voorbij is.
+     * Oudere dagen staan apart, de nieuwste eerst.
+     *
      * @param  Collection<int, Afspraak>  $afspraken
      * @return array{0: Collection<string, Collection<int, Afspraak>>, 1: Collection<string, Collection<int, Afspraak>>}
      */
