@@ -71,6 +71,7 @@ class DatabaseSeeder extends Seeder
             'Postcode' => '3511 AB',
             'Woonplaats' => 'Utrecht',
             'IsActief' => $actief,
+            'MedischeNotitie' => $nummer === 'P-10248' ? 'Geen medicatie bekend.' : null,
         ]);
     }
 

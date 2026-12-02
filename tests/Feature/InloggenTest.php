@@ -44,7 +44,8 @@ class InloggenTest extends TestCase
         $this->get(route('tandarts.dashboard'))
             ->assertOk()
             ->assertSee('Welkom, Sara Veldman')
-            ->assertSee('Je bent ingelogd als tandarts.');
+            ->assertSee('Je bent ingelogd als tandarts.')
+            ->assertSee('Agenda');
     }
 
     public function test_mondhygienist_komt_op_het_dashboard(): void
@@ -76,11 +77,12 @@ class InloggenTest extends TestCase
     public function test_beheerder_komt_bij_de_medewerkers(): void
     {
         $this->inloggen('beheerder@smilepro.nl')
-            ->assertRedirect(route('beheerder.medewerkers'));
+            ->assertRedirect(route('beheerder.dashboard'));
 
-        $this->get(route('beheerder.medewerkers'))
+        $this->get(route('beheerder.dashboard'))
             ->assertOk()
-            ->assertSee('Medewerkers bekijken');
+            ->assertSee('Dashboard')
+            ->assertSee('Afspraken vandaag');
     }
 
     public function test_verkeerd_wachtwoord_blokkeert_de_toegang(): void

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Afspraak;
+use App\Models\Beschikbaarheidsdag;
 use App\Models\Gebruiker;
 use App\Models\Medewerker;
 use App\Models\Patient;
@@ -23,6 +24,7 @@ use Throwable;
  * Plant een controle bij een tandarts of een gebitsreiniging bij een mondhygiënist.
  * Een patiënt boekt voor zichzelf. Een assistent vult een patiëntnummer in.
  * Vrije tijden zijn werkdagen van 09:00 tot 17:00, in blokken van 30 minuten, op de klok van Amsterdam.
+ * Heeft een behandelaar voor een dag zelf tijden opgeslagen, dan gelden alleen die tijden.
  */
 class AfspraakInplannenController extends Controller
 {
@@ -154,6 +156,7 @@ class AfspraakInplannenController extends Controller
                     'Datum' => $gegevens['datum'],
                     'Tijd' => $gegevens['tijd'].':00',
                     'Behandeling' => $gegevens['behandeling'],
+                    'Status' => Afspraak::GEPLAND,
                 ]);
                 $bevestiging = [
                     'behandeling' => $afspraak->Behandeling,
@@ -213,6 +216,12 @@ class AfspraakInplannenController extends Controller
         }
 
         $werkdagen = $this->werkdagen($vanaf, self::OVERZICHT_WERKDAGEN);
+        $ingesteld = Beschikbaarheidsdag::query()
+            ->with('tijden')
+            ->whereIn('MedewerkerId', $behandelaren->modelKeys())
+            ->whereBetween('Datum', [$werkdagen[0]->toDateString(), $werkdagen[array_key_last($werkdagen)]->toDateString()])
+            ->get()
+            ->keyBy(fn (Beschikbaarheidsdag $dag): string => $dag->MedewerkerId.'|'.$dag->Datum->toDateString());
         $afspraken = Afspraak::query()
             ->whereBetween('Datum', [$werkdagen[0]->toDateString(), $werkdagen[array_key_last($werkdagen)]->toDateString()])
             ->where(function (Builder $query) use ($behandelaren, $patientId): void {
@@ -229,11 +238,12 @@ class AfspraakInplannenController extends Controller
             $rij = [];
 
             foreach ($behandelaren as $medewerker) {
+                $beperking = $ingesteld->get($medewerker->Id.'|'.$dag->toDateString());
                 $tijden = $this->openTijden($dag, $afspraken
                     ->filter(fn (Afspraak $afspraak): bool => $afspraak->Datum->toDateString() === $dag->toDateString()
                         && ((int) $afspraak->MedewerkerId === $medewerker->Id
                             || ($patientId !== null && (int) $afspraak->PatientId === $patientId)))
-                    ->pluck('Tijd'));
+                    ->pluck('Tijd'), $beperking === null ? null : $beperking->tijden->pluck('Tijd'));
 
                 if ($tijden !== []) {
                     $rij[] = ['medewerker' => $medewerker, 'tijden' => $tijden];
@@ -331,7 +341,17 @@ class AfspraakInplannenController extends Controller
             $afspraken->lockForUpdate();
         }
 
-        return $this->openTijden($dag, $afspraken->pluck('Tijd'));
+        $beperking = Beschikbaarheidsdag::query()
+            ->with('tijden')
+            ->where('MedewerkerId', $medewerkerId)
+            ->whereDate('Datum', $datum)
+            ->first();
+
+        return $this->openTijden(
+            $dag,
+            $afspraken->pluck('Tijd'),
+            $beperking === null ? null : $beperking->tijden->pluck('Tijd'),
+        );
     }
 
     /**
@@ -339,10 +359,16 @@ class AfspraakInplannenController extends Controller
      * Een tijdstip dat al begonnen is, wordt niet meer aangeboden.
      *
      * @param  \Illuminate\Support\Collection<int, mixed>  $tijden
+     * @param  \Illuminate\Support\Collection<int, mixed>|null  $toegestaan  null houdt het standaard rooster
      * @return list<string>
      */
-    private function openTijden(Carbon $dag, \Illuminate\Support\Collection $tijden): array
+    private function openTijden(Carbon $dag, \Illuminate\Support\Collection $tijden, ?\Illuminate\Support\Collection $toegestaan = null): array
     {
+        if ($toegestaan !== null && $toegestaan->isEmpty()) {
+            return [];
+        }
+
+        $toegestaneTijden = $toegestaan?->map(fn (mixed $tijd): string => substr((string) $tijd, 0, 5));
         $geboekteTijden = $tijden->map(
             fn (mixed $tijd): Carbon => Carbon::parse($dag->toDateString().' '.$tijd, self::PRAKTIJKTIJDZONE),
         );
@@ -352,6 +378,10 @@ class AfspraakInplannenController extends Controller
         $vrijeTijden = [];
 
         for (; $start < $sluiting; $start->addMinutes(self::SLOTMINUTEN)) {
+            if ($toegestaneTijden !== null && ! $toegestaneTijden->contains($start->format('H:i'))) {
+                continue;
+            }
+
             $einde = $start->copy()->addMinutes(self::SLOTMINUTEN);
             $overlap = $geboekteTijden->contains(
                 fn (Carbon $geboekt): bool => $geboekt < $einde && $geboekt->copy()->addMinutes(self::SLOTMINUTEN) > $start,

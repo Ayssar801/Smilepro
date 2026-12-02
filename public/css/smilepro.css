@@ -465,6 +465,55 @@ select:focus {
     color: var(--muted);
 }
 
+.success {
+    margin: 0 0 16px;
+    color: var(--teal-ink, #0b5);
+}
+
+.home-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.home-links .button {
+    width: auto;
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.stat-card {
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #c5d5d1;
+    border-radius: 12px;
+}
+
+.stat-card strong {
+    display: block;
+    font-size: 1.8rem;
+}
+
+.tijd-keuzes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin: 16px 0;
+    border: 0;
+    padding: 0;
+}
+
+.tijd-keuzes label {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
 .agenda-filter {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;

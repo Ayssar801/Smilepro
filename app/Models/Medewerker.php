@@ -45,4 +45,9 @@ class Medewerker extends Model
     {
         return $this->vang(fn (): HasMany => $this->hasMany(Afspraak::class, 'MedewerkerId', 'Id'));
     }
+
+    public function beschikbaarheidsdagen(): HasMany
+    {
+        return $this->vang(fn (): HasMany => $this->hasMany(Beschikbaarheidsdag::class, 'MedewerkerId', 'Id'));
+    }
 }

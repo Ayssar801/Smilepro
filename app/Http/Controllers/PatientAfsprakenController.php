@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
 /**
- * Toont een patiënt alleen de eigen afspraken die nog moeten beginnen.
+ * Toont een patiënt de eigen komende en eerdere afspraken.
  */
 class PatientAfsprakenController extends Controller
 {
@@ -29,9 +29,12 @@ class PatientAfsprakenController extends Controller
             $gebruiker->loadMissing(['rol', 'patient']);
             abort_unless($gebruiker->rol?->Naam === 'Patiënt' && $gebruiker->patient !== null, 403);
 
-            return view('patient.dashboard', [
+            $nu = now(self::PRAKTIJKTIJDZONE);
+
+            return view('patient.afspraken', [
                 'naam' => $gebruiker->weergavenaam(),
-                'afspraken' => $this->aankomend($gebruiker->patient, now(self::PRAKTIJKTIJDZONE)),
+                'komende' => $this->komende($gebruiker->patient, $nu),
+                'eerdere' => $this->eerdere($gebruiker->patient, $nu),
             ]);
         } catch (Throwable $exception) {
             return $this->vangDatabasefout($request, $exception);
@@ -39,12 +42,22 @@ class PatientAfsprakenController extends Controller
     }
 
     /**
-     * Datum en tijd staan in aparte kolommen. De vergelijking gebruikt de klok van de praktijk, niet UTC.
-     * Een afspraak van vandaag die al begonnen is, valt daarom af.
-     *
      * @return Collection<int, Afspraak>
      */
-    private function aankomend(Patient $patient, Carbon $nu): Collection
+    private function komende(Patient $patient, Carbon $nu): Collection
+    {
+        return $patient->afspraken()
+            ->with('medewerker')
+            ->nogNietBegonnen($nu)
+            ->orderBy('Datum')
+            ->orderBy('Tijd')
+            ->get();
+    }
+
+    /**
+     * @return Collection<int, Afspraak>
+     */
+    private function eerdere(Patient $patient, Carbon $nu): Collection
     {
         $datum = $nu->toDateString();
         $tijd = $nu->format('H:i:s');
@@ -52,14 +65,14 @@ class PatientAfsprakenController extends Controller
         return $patient->afspraken()
             ->with('medewerker')
             ->where(function (Builder $query) use ($datum, $tijd): void {
-                $query->whereDate('Datum', '>', $datum)
+                $query->whereDate('Datum', '<', $datum)
                     ->orWhere(function (Builder $query) use ($datum, $tijd): void {
                         $query->whereDate('Datum', $datum)
-                            ->where('Tijd', '>=', $tijd);
+                            ->where('Tijd', '<', $tijd);
                     });
             })
-            ->orderBy('Datum')
-            ->orderBy('Tijd')
+            ->orderByDesc('Datum')
+            ->orderByDesc('Tijd')
             ->get();
     }
 }

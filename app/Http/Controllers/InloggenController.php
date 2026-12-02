@@ -71,15 +71,6 @@ class InloggenController extends Controller
         return redirect()->route($gebruiker->startroute());
     }
 
-    public function tandarts(): View|Response
-    {
-        try {
-            return $this->dashboard('Tandarts', 'tandarts.dashboard');
-        } catch (Throwable $exception) {
-            return $this->vangDatabasefout(request(), $exception);
-        }
-    }
-
     public function destroy(Request $request): RedirectResponse|Response
     {
         try {
@@ -100,16 +91,6 @@ class InloggenController extends Controller
         } catch (Throwable $exception) {
             return $this->vangDatabasefout(request(), $exception);
         }
-    }
-
-    private function dashboard(string $rol, string $view): View
-    {
-        $gebruiker = $this->huidigeGebruiker();
-        abort_unless($gebruiker?->rol?->Naam === $rol, 403);
-
-        return view($view, [
-            'naam' => $gebruiker->weergavenaam(),
-        ]);
     }
 
     private function huidigeGebruiker(): ?Gebruiker

@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'Woonplaats',
     'IsActief',
     'Opmerking',
+    'MedischeNotitie',
 ])]
 class Patient extends Model
 {

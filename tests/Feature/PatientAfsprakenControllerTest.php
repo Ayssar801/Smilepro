@@ -16,7 +16,7 @@ class PatientAfsprakenControllerTest extends TestCase
 
     public function test_gast_wordt_naar_inloggen_gestuurd(): void
     {
-        $this->get(route('patient.dashboard'))->assertRedirect(route('login'));
+        $this->get(route('patient.afspraken'))->assertRedirect(route('login'));
     }
 
     public function test_andere_rol_ziet_de_afspraken_niet(): void
@@ -24,11 +24,11 @@ class PatientAfsprakenControllerTest extends TestCase
         $this->seed();
 
         $this->actingAs($this->gebruiker('tandarts@smilepro.nl'))
-            ->get(route('patient.dashboard'))
+            ->get(route('patient.afspraken'))
             ->assertForbidden();
     }
 
-    public function test_patient_ziet_alleen_de_eigen_aankomende_afspraken(): void
+    public function test_patient_ziet_alleen_de_eigen_komende_en_eerdere_afspraken(): void
     {
         $this->travelTo(Carbon::parse('2026-11-30 10:00:00', 'Europe/Amsterdam'));
         $this->seed();
@@ -43,17 +43,16 @@ class PatientAfsprakenControllerTest extends TestCase
         $this->afspraak($eva->patient, $sara, '2026-12-01', '11:00:00', 'Controle van Eva');
 
         $this->actingAs($jan)
-            ->get(route('patient.dashboard'))
+            ->get(route('patient.afspraken'))
             ->assertOk()
-            ->assertSee('Aankomende afspraken')
             ->assertSeeInOrder([
+                'Komende afspraken',
                 'Controle <script>alert(1)</script>',
                 'Controle morgen',
+                'Eerdere afspraken',
+                'Controle vanochtend',
             ])
             ->assertSee('Sara Veldman')
-            ->assertSee('datetime="2026-11-30T10:00"', false)
-            ->assertSee('datetime="2026-12-01T09:30"', false)
-            ->assertDontSee('Controle vanochtend')
             ->assertDontSee('Controle van Eva')
             ->assertDontSee('<script>alert(1)</script>', false);
     }
@@ -63,9 +62,9 @@ class PatientAfsprakenControllerTest extends TestCase
         $this->seed();
 
         $this->actingAs($this->gebruiker('noah.bakker@example.nl'))
-            ->get(route('patient.dashboard'))
+            ->get(route('patient.afspraken'))
             ->assertOk()
-            ->assertSee('Je hebt geen aankomende afspraken.')
+            ->assertSee('Je hebt geen afspraken.')
             ->assertDontSee('<ul class="afspraak-lijst"', false);
     }
 

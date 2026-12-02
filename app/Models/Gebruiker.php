@@ -65,7 +65,7 @@ class Gebruiker extends Authenticatable
         return $this->vang(fn (): string => match ($this->rol?->Naam) {
             'Tandarts' => 'tandarts.dashboard',
             'Mondhygiënist' => 'mondhygienist.dashboard',
-            'Beheerder' => 'beheerder.medewerkers',
+            'Beheerder' => 'beheerder.dashboard',
             'Patiënt' => 'patient.dashboard',
             default => 'assistent.patienten',
         });
