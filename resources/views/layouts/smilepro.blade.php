@@ -17,6 +17,11 @@
                         <button class="button-ghost" type="submit">Uitloggen</button>
                     </form>
                 @endunless
+            @else
+                <nav class="topbar-links" aria-label="Account">
+                    <a href="{{ route('login') }}">Inloggen</a>
+                    <a class="button-ghost" href="{{ route('registreren') }}">Account maken</a>
+                </nav>
             @endauth
         @endunless
     </header>

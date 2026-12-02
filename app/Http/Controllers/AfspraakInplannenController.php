@@ -22,7 +22,7 @@ use Throwable;
 
 /**
  * Plant een controle bij een tandarts of een gebitsreiniging bij een mondhygiënist.
- * Een patiënt boekt voor zichzelf. Een assistent vult een patiëntnummer in.
+ * Een patiënt boekt alleen een controle voor zichzelf. Een assistent plant beide types en vult een patiëntnummer in.
  * Vrije tijden zijn werkdagen van 09:00 tot 17:00, in blokken van 30 minuten, op de klok van Amsterdam.
  * Heeft een behandelaar voor een dag zelf tijden opgeslagen, dan gelden alleen die tijden.
  */
@@ -52,14 +52,17 @@ class AfspraakInplannenController extends Controller
     {
         $gebruiker = $this->boekendeGebruiker($request);
         $assistent = $gebruiker->rol->Naam === 'Assistent';
-        $behandeling = null;
+        $typen = $this->afspraaktypen($assistent);
+        $behandeling = $assistent || $request->filled('behandeling') ? null : 'Controle';
         $dagen = [];
         $heeftBehandelaar = false;
 
-        if ($request->filled('behandeling')) {
-            $validator = Validator::make($request->query(), [
-                'behandeling' => ['required', 'string', Rule::in(array_keys(self::BEHANDELAARS))],
-            ], $this->keuzemeldingen());
+        if ($request->filled('behandeling') || $behandeling !== null) {
+            $validator = Validator::make(
+                ['behandeling' => $request->filled('behandeling') ? $request->query('behandeling') : $behandeling],
+                ['behandeling' => ['required', 'string', Rule::in(array_keys($typen))]],
+                $this->keuzemeldingen($assistent),
+            );
 
             if ($validator->fails()) {
                 return redirect()->route('afspraken.inplannen')->withErrors($validator);
@@ -76,7 +79,7 @@ class AfspraakInplannenController extends Controller
 
         return view('afspraak-inplannen', [
             'assistent' => $assistent,
-            'afspraaktypen' => array_keys(self::BEHANDELAARS),
+            'afspraaktypen' => array_keys($typen),
             'behandeling' => $behandeling,
             'dagen' => $dagen,
             'heeftBehandelaar' => $heeftBehandelaar,
@@ -98,7 +101,7 @@ class AfspraakInplannenController extends Controller
     {
         $gebruiker = $this->boekendeGebruiker($request);
         $assistent = $gebruiker->rol->Naam === 'Assistent';
-        $regels = $this->keuzeregels() + [
+        $regels = $this->keuzeregels($assistent) + [
             'medewerker_id' => ['required', 'integer', 'min:1'],
             'tijd' => ['required', 'date_format:H:i'],
         ];
@@ -117,7 +120,7 @@ class AfspraakInplannenController extends Controller
             ]);
         }
 
-        $gegevens = $request->validate($regels, $this->keuzemeldingen() + [
+        $gegevens = $request->validate($regels, $this->keuzemeldingen($assistent) + [
             'medewerker_id.*' => 'Kies een geldige behandelaar.',
             'tijd.*' => 'Kies een geldig tijdstip.',
             'patientnummer.*' => 'Vul een patiëntnummer in zoals P-10248.',
@@ -395,19 +398,37 @@ class AfspraakInplannenController extends Controller
         return $vrijeTijden;
     }
 
+    /**
+     * Een patiënt plant zelf alleen een controle. De assistent plant ook een gebitsreiniging.
+     *
+     * @return array<string, string>
+     */
+    private function afspraaktypen(bool $assistent): array
+    {
+        if ($assistent) {
+            return self::BEHANDELAARS;
+        }
+
+        return ['Controle' => 'Tandarts'];
+    }
+
     /** @return array{behandeling: array, datum: array} */
-    private function keuzeregels(): array
+    private function keuzeregels(bool $assistent): array
     {
         return [
-            'behandeling' => ['required', 'string', Rule::in(array_keys(self::BEHANDELAARS))],
+            'behandeling' => ['required', 'string', Rule::in(array_keys($this->afspraaktypen($assistent)))],
             'datum' => ['bail', 'required', 'date_format:Y-m-d', 'after_or_equal:'.today(self::PRAKTIJKTIJDZONE)->toDateString()],
         ];
     }
 
     /** @return array<string, string> */
-    private function keuzemeldingen(): array
+    private function keuzemeldingen(bool $assistent): array
     {
         return [
+            'behandeling.required' => 'Kies een geldig afspraaktype.',
+            'behandeling.in' => $assistent
+                ? 'Kies een geldig afspraaktype.'
+                : 'Je kunt alleen een controle inplannen.',
             'behandeling.*' => 'Kies een geldig afspraaktype.',
             'datum.*' => 'Kies een geldige datum vanaf vandaag.',
         ];

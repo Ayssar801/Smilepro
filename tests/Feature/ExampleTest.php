@@ -14,6 +14,6 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        $response->assertRedirect('/inloggen');
+        $response->assertOk()->assertSee('Welkom bij SmilePro');
     }
 }

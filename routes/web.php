@@ -14,13 +14,14 @@ use App\Http\Controllers\PatientHomeController;
 use App\Http\Controllers\PatientToevoegenController;
 use App\Http\Controllers\PatientZoekenController;
 use App\Http\Controllers\RegistrerenController;
+use App\Http\Controllers\StartpaginaController;
 use App\Http\Controllers\TandartsAfsprakenController;
 use App\Http\Controllers\TandartsBeschikbaarheidController;
 use App\Http\Controllers\TandartsDossierController;
 use Illuminate\Support\Facades\Route;
 
-// Een bezoeker zonder sessie komt op inloggen uit, ook vanaf de startpagina.
-Route::redirect('/', '/inloggen');
+// Bezoekers zonder account beginnen op de praktijkpagina en schrijven zich daar in.
+Route::get('/', [StartpaginaController::class, 'index'])->name('home');
 
 Route::get('/inloggen', [InloggenController::class, 'create'])->name('login');
 Route::post('/inloggen', [InloggenController::class, 'store'])->name('login.store');

@@ -190,8 +190,24 @@ a.button {
 }
 
 .afspraak-keuze {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
     background: #f0fdfa;
     border: 1px solid var(--teal);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -10px 28px rgba(15, 118, 110, 0.14);
+}
+
+.heeft-bevestiging {
+    padding-bottom: 132px;
 }
 
 .bevestigd {
@@ -211,8 +227,49 @@ a.button {
     margin: 0 0 6px;
 }
 
-.afspraak-keuze .button {
-    margin-top: 12px;
+.afspraak-keuze form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 0;
+}
+
+.afspraak-keuze label {
+    margin: 0;
+}
+
+.afspraak-keuze input {
+    width: 160px;
+    margin: 6px 0 0;
+}
+
+.afspraak-keuze .button,
+.afspraak-keuze .button-ghost {
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.afspraak-keuze .button-ghost {
+    display: inline-block;
+    padding: 12px 16px;
+    text-align: center;
+    text-decoration: none;
+}
+
+@media (max-width: 700px) {
+    .afspraak-keuze {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .afspraak-keuze form,
+    .afspraak-keuze .button,
+    .afspraak-keuze .button-ghost,
+    .afspraak-keuze input {
+        width: 100%;
+    }
 }
 
 .fine-print {
@@ -1325,4 +1382,139 @@ th {
     .afspraak-detail-grid { grid-template-columns: 1fr; gap: 10px; }
     .afspraak-card { padding: 14px; }
     .afspraak-actions { flex-direction: column; align-items: stretch; }
+}
+
+.topbar-links {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.topbar-links a {
+    color: var(--teal-dark);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.topbar-links .button-ghost {
+    display: inline-block;
+    width: auto;
+}
+
+body.publiek .page {
+    display: block;
+    padding: 0;
+}
+
+.publiek-hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: stretch;
+    background: #fff;
+    border-bottom: 1px solid var(--line);
+}
+
+.publiek-hero-tekst {
+    padding: 64px 8vw;
+}
+
+.publiek-hero h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.publiek-hero img {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    object-fit: cover;
+}
+
+.publiek-acties,
+.publiek-slot .button {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.publiek-acties .button,
+.publiek-acties .button-ghost,
+.publiek-slot .button {
+    width: auto;
+    margin: 0;
+    text-decoration: none;
+}
+
+.publiek-acties .button-ghost {
+    display: inline-block;
+    padding: 12px 16px;
+}
+
+.publiek-blok,
+.publiek-slot {
+    width: min(1040px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 48px 0;
+}
+
+.publiek-blok-zacht {
+    width: 100%;
+    padding: 48px 16px;
+    background: #fff;
+    border-block: 1px solid var(--line);
+}
+
+.publiek-blok-zacht .publiek-kaarten,
+.publiek-blok-zacht h2 {
+    width: min(1040px, 100%);
+    margin-inline: auto;
+}
+
+.publiek-kaarten {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.publiek-kaarten article {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+}
+
+.publiek-kaarten h3,
+.publiek-blok h2,
+.publiek-slot h2 {
+    margin: 0 0 8px;
+}
+
+.publiek-kaarten p,
+.publiek-slot p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.publiek-uren {
+    margin: 8px 0 16px;
+}
+
+.publiek-slot .button {
+    display: inline-block;
+}
+
+@media (max-width: 800px) {
+    .publiek-hero { grid-template-columns: 1fr; }
+    .publiek-hero-tekst { padding: 36px 20px; }
+    .publiek-hero img { min-height: 220px; }
+    .topbar { padding-inline: 16px; }
+    .publiek-acties .button,
+    .publiek-acties .button-ghost,
+    .publiek-slot .button { width: 100%; text-align: center; }
+}
+
+.publiek-blok-zacht h2,
+.publiek-blok-zacht .publiek-kaarten {
+    width: min(1040px, 100%);
+    margin-right: auto;
+    margin-left: auto;
 }

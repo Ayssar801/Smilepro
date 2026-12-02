@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $rol = null;
-            $home = route('login');
+            $home = route('home');
 
             try {
                 $gebruiker = Auth::user();
